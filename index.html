@@ -730,6 +730,345 @@
 
   footer{ text-align:center; margin-top:22px; font-size:11px; color:var(--ink-soft); }
   .hidden{ display:none !important; }
+
+  /* ===== 金幣、任務、收藏 ===== */
+  .coin-pill{
+    background: linear-gradient(135deg, #FFE9B0 0%, #FFB86C 100%);
+    color:#fff; border:1px solid var(--gold);
+    text-shadow: 0 1px 1px rgba(180,100,20,.5);
+    border-radius:999px; padding:5px 12px;
+    font-size:12px; font-weight:800; box-shadow:var(--shadow);
+    display:flex; align-items:center; gap:4px;
+  }
+  .collection-btn{
+    background: linear-gradient(135deg, #F5D9E8 0%, #E3A8CE 100%);
+    color:#8A3E70; border:1px solid #C88BB5;
+    border-radius:999px; padding:5px 12px;
+    font-size:12px; font-weight:800; cursor:pointer;
+    box-shadow:var(--shadow);
+  }
+  .collection-btn:active{ transform:translateY(1px); }
+
+  /* Task bar */
+  .task-bar{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap:8px;
+    margin-bottom:12px;
+  }
+  @media (max-width: 480px){
+    .task-bar{ grid-template-columns: 1fr; }
+  }
+  .task-item{
+    background: linear-gradient(135deg, #FFF8ED 0%, #FFE8D0 100%);
+    border:1px solid var(--line); border-radius:14px;
+    padding:8px 10px; box-shadow: var(--shadow);
+    display:flex; gap:8px; align-items:center;
+    transition: all .3s ease;
+  }
+  .task-item.done{
+    background: linear-gradient(135deg, var(--mint-soft) 0%, #EEFAF3 100%);
+    border-color: var(--mint);
+  }
+  .task-emoji{ font-size:22px; flex-shrink:0;}
+  .task-info{ flex:1; min-width:0;}
+  .task-desc{ font-size:11px; color:var(--ink); font-weight:700; line-height:1.2;}
+  .task-progress{
+    font-size:10px; color:var(--ink-soft); margin-top:2px;
+    display:flex; align-items:center; gap:4px;
+  }
+  .task-bar-fill{
+    flex:1; height:5px; background:rgba(200,150,100,.15);
+    border-radius:5px; overflow:hidden;
+  }
+  .task-bar-fill > div{
+    height:100%; background: linear-gradient(90deg, var(--gold), var(--coral));
+    border-radius:5px; transition: width .4s ease;
+  }
+  .task-item.done .task-bar-fill > div{
+    background: var(--mint);
+  }
+  .task-reward{
+    font-size:10px; color:var(--gold-deep); font-weight:800;
+    background: rgba(255,220,180,.5); border-radius:6px; padding:2px 5px;
+    flex-shrink:0;
+  }
+  .task-item.done .task-reward{ background: var(--mint-soft); color:#2E7548;}
+
+  @media (min-width: 721px){
+    .task-item{ padding: 12px 14px; border-radius: 16px; }
+    .task-emoji{ font-size: 28px; }
+    .task-desc{ font-size: 13px; }
+    .task-progress{ font-size: 11px; }
+    .task-reward{ font-size: 11px; }
+  }
+
+  /* 商店背景裝飾 */
+  #shopDeco{
+    position:fixed; top:70px; right:10px;
+    font-size:80px; opacity:.15; pointer-events:none;
+    z-index:0;
+  }
+
+  /* Collection modal */
+  .col-overlay{
+    position:fixed; inset:0; z-index:110;
+    background:rgba(60,40,20,.5);
+    display:none; align-items:flex-start; justify-content:center;
+    padding:20px; overflow-y:auto;
+  }
+  .col-overlay.show{ display:flex; }
+  .col-card{
+    background: linear-gradient(135deg, #FFF8ED 0%, #FFE8D0 100%);
+    border-radius:22px; padding:20px;
+    max-width:600px; width:100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    border:2px solid var(--coral);
+    margin: 20px auto;
+    animation: popIn .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .col-header{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:14px;
+  }
+  .col-header h2{ font-size:20px; font-weight:900; color:var(--coral-deep); margin:0;}
+  .col-close{
+    background:var(--card); border:1px solid var(--line);
+    border-radius:50%; width:34px; height:34px; font-size:18px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    box-shadow: var(--shadow);
+  }
+  .col-tabs{
+    display:flex; gap:4px; margin-bottom:14px;
+    background:rgba(255,255,255,.5); border-radius:12px; padding:4px;
+  }
+  .col-tabs button{
+    flex:1; border:none; background:none; padding:8px 4px;
+    font-size:12px; font-weight:800; color:var(--ink-soft);
+    border-radius:8px; cursor:pointer;
+  }
+  .col-tabs button.active{
+    background:var(--coral); color:#fff;
+    box-shadow: 0 2px 4px rgba(212,101,80,.35);
+  }
+  .col-panel{
+    background:var(--card); border:1px solid var(--line);
+    border-radius:14px; padding:14px;
+    min-height:280px;
+  }
+
+  /* Sticker grid */
+  .sticker-grid{
+    display:grid; grid-template-columns: repeat(5, 1fr); gap:8px;
+  }
+  @media (min-width: 721px){
+    .sticker-grid{ grid-template-columns: repeat(6, 1fr); gap:12px; }
+  }
+  .sticker{
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, #F8F0DC, #EEDCC0);
+    border-radius: 14px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-size:32px; padding:4px;
+    border:2px dashed var(--line);
+    position:relative;
+  }
+  .sticker.owned{
+    background: linear-gradient(135deg, #FFF0E0, #FFE0C0);
+    border:2px solid var(--gold);
+    box-shadow: inset 0 -3px 6px rgba(255,255,255,.6), 0 3px 6px rgba(180,120,60,.2);
+  }
+  .sticker.owned.uncommon{ border-color:#B080D0; background: linear-gradient(135deg, #F0E0F8, #E0C8F0);}
+  .sticker.owned.rare{
+    border-color:var(--coral);
+    background: linear-gradient(135deg, #FFE0D0, #FFC8A8);
+    animation: rareShine 2s ease-in-out infinite;
+  }
+  @keyframes rareShine{
+    0%,100%{ box-shadow: 0 0 0 rgba(240,137,114,.5); }
+    50%{ box-shadow: 0 0 12px rgba(240,137,114,.8); }
+  }
+  .sticker:not(.owned){ filter: grayscale(1); opacity:.35;}
+  .sticker:not(.owned) .sticker-emoji{ opacity:.3;}
+  .sticker-name{ font-size:9px; margin-top:2px; color:var(--ink-soft); font-weight:700;}
+  .sticker.owned .sticker-name{ color:var(--ink);}
+
+  /* Decoration grid */
+  .deco-grid{
+    display:grid; grid-template-columns: repeat(2, 1fr); gap:10px;
+  }
+  @media (min-width: 721px){
+    .deco-grid{ grid-template-columns: repeat(3, 1fr); }
+  }
+  .deco{
+    background: linear-gradient(135deg, #FFF0E0, #FFE0C0);
+    border-radius: 12px; padding:10px 8px;
+    text-align:center; border:1px solid var(--line);
+    box-shadow: var(--shadow);
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .deco.owned{
+    background: linear-gradient(135deg, var(--mint-soft), #EEFAF3);
+    border-color: var(--mint);
+  }
+  .deco.equipped{
+    background: linear-gradient(135deg, var(--coral-soft), #FFEDDC);
+    border-color: var(--coral);
+    border-width: 2px;
+  }
+  .deco-emoji{ font-size:34px; line-height:1;}
+  .deco-name{ font-size:11px; font-weight:800; color:var(--ink);}
+  .deco-price{ font-size:11px; color:var(--gold-deep); font-weight:800;}
+  .deco-buy{
+    border:none; background: linear-gradient(180deg, var(--coral), var(--coral-deep));
+    color:#fff; border-radius:8px; padding:5px 8px;
+    font-size:10px; font-weight:800; cursor:pointer;
+    margin-top:2px;
+  }
+  .deco-buy:disabled{ opacity:.5; cursor:not-allowed; }
+  .deco.owned .deco-buy{
+    background: var(--mint); color:#fff;
+  }
+  .deco.equipped .deco-buy{
+    background: var(--ink-soft); color:#fff;
+  }
+
+  /* Difficulty */
+  .diff-options{ display:flex; flex-direction:column; gap:8px;}
+  .diff-opt{
+    background: var(--card); border:2px solid var(--line);
+    border-radius:14px; padding:12px 14px;
+    cursor:pointer; display:flex; gap:10px; align-items:center;
+    transition: all .2s ease;
+  }
+  .diff-opt.active{
+    background: var(--coral-soft); border-color: var(--coral);
+  }
+  .diff-opt .diff-icon{ font-size:32px; }
+  .diff-opt .diff-info{ flex:1; }
+  .diff-opt .diff-name{ font-size:14px; font-weight:800; color:var(--ink);}
+  .diff-opt .diff-desc{ font-size:11px; color:var(--ink-soft); margin-top:2px;}
+
+  /* Easy mode hint */
+  .easy-hint{
+    position:absolute; top:10px; left:12px;
+    background:rgba(255,220,180,.9);
+    border:1px dashed var(--gold);
+    border-radius:8px; padding:4px 8px;
+    font-size:11px; color:var(--gold-deep); font-weight:800;
+    display:none;
+  }
+  .easy-hint.show{ display:block;}
+
+  /* ===== 店面場景 ===== */
+  .shop-scene{
+    background: linear-gradient(180deg, #FFF3E0 0%, #FFE4C0 100%);
+    border: 1px solid var(--gold);
+    border-radius: 20px 20px 0 0;
+    padding: 10px 14px;
+    margin-bottom: -1px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 -2px 8px rgba(180,120,60,.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .shop-scene::before{
+    /* 陽光 */
+    content: "";
+    position: absolute; top: -30px; left: 50%; transform: translateX(-50%);
+    width: 200px; height: 60px;
+    background: radial-gradient(ellipse, rgba(255,220,120,.5) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .shop-sun{ font-size: 22px; z-index: 1;}
+  .shop-title{
+    font-family: serif; font-size: 15px; font-weight: 900;
+    color: #8A5A2E; text-align: center; z-index: 1;
+    letter-spacing: 2px;
+    text-shadow: 0 1px 0 rgba(255,255,255,.6);
+  }
+  .shop-title small{ display:block; font-size: 9px; font-weight: 700; letter-spacing: 4px; color: #B78A5C;}
+  .shop-decor{ font-size: 18px; z-index: 1;}
+  @media (min-width: 721px){
+    .shop-scene{ padding: 14px 20px; }
+    .shop-title{ font-size: 18px; }
+    .shop-title small{ font-size: 10px; }
+    .shop-sun, .shop-decor{ font-size: 26px; }
+  }
+
+  /* 客人卡片改造:加衣架背景條 */
+  .customer-card{
+    border-radius: 0 0 20px 20px !important;
+    position: relative;
+    overflow: hidden;
+  }
+  .rack-strip{
+    position: absolute;
+    top: 12px; bottom: 12px;
+    width: 22px;
+    display: flex; flex-direction: column;
+    justify-content: space-around; align-items: center;
+    font-size: 14px; opacity: .5;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .rack-strip.left{ left: 4px; }
+  .rack-strip.right{ right: 4px; }
+  .rack-strip::before{
+    content: ""; position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
+    width: 2px; height: calc(100% - 8px);
+    background: rgba(120,80,50,.15);
+    border-radius: 2px;
+  }
+  @media (min-width: 721px){
+    .rack-strip{ width: 32px; font-size: 20px; }
+  }
+  .cust-top{ position: relative; z-index: 1;}
+  .patience-wrap{ position: relative; z-index: 1;}
+
+  /* 客人手上的商品(要買的東西) */
+  .cust-holding{
+    position: absolute; bottom: -6px; right: -6px;
+    background: #fff; border-radius: 50%;
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.2);
+    border: 2px solid var(--card);
+    z-index: 3;
+  }
+  @media (min-width: 721px){
+    .cust-holding{ width: 34px; height: 34px; font-size: 20px; bottom: -4px; right: -4px;}
+  }
+
+  /* 排隊區:下一位客人 */
+  .customer-queue{
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,.7); border: 1px dashed var(--line);
+    border-radius: 12px; padding: 6px 10px;
+    margin-bottom: 12px;
+    font-size: 11px; color: var(--ink-soft); font-weight: 700;
+  }
+  .queue-label{ flex-shrink: 0; }
+  .queue-avatars{ display: flex; gap: 4px; flex: 1;}
+  .queue-avatar{
+    width: 30px; height: 30px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FFEBD6, var(--peach));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: inset 0 -3px 6px rgba(200,120,80,.2);
+    border: 1.5px solid rgba(255,255,255,.6);
+    transition: transform .3s ease;
+    position: relative;
+  }
+  .queue-avatar:hover{ transform: translateY(-2px);}
+  .queue-avatar.tag{
+    font-size: 10px; color: var(--ink-soft); font-weight: 700;
+    background: var(--bg);
+  }
+  @media (min-width: 721px){
+    .customer-queue{ padding: 10px 14px; font-size: 13px;}
+    .queue-avatar{ width: 42px; height: 42px; font-size: 24px;}
+  }
 </style>
 </head>
 <body>
@@ -738,6 +1077,8 @@
     <h1>🛒 萬萬超市 · 老闆娘養成</h1>
     <div class="header-right">
       <button id="soundToggle" class="sound-toggle on">🔊 音效</button>
+      <div class="coin-pill">🪙 <span id="coinsNum">0</span></div>
+      <button id="collectionBtn" class="collection-btn">🎁 收藏</button>
       <div class="stat-pill combo-pill" id="comboPill">🔥 COMBO x<b id="comboNum">2</b></div>
       <div class="level-card">
         <div class="level-badge" id="levelBadge">1</div>
@@ -757,10 +1098,18 @@
 
   <!-- =================== 超市結帳 =================== -->
   <div id="checkoutMode">
+    <div class="shop-scene">
+      <div class="shop-sun">☀️</div>
+      <div class="shop-title">WANWAN 選品店<small>WANWAN SUPERMARKET</small></div>
+      <div class="shop-decor">🌸</div>
+    </div>
     <div class="customer-card">
+      <div class="rack-strip left">🧥<br>👕<br>👗<br>👖</div>
+      <div class="rack-strip right">👗<br>🎽<br>👔<br>🧥</div>
       <div class="cust-top">
         <div class="customer-avatar" id="custAvatar">
           👩<div class="mood-emoji" id="moodEmoji">😊</div>
+          <div class="cust-holding hidden" id="custHolding">🛍️</div>
         </div>
         <div class="customer-info">
           <div class="customer-type" id="custType">常客</div>
@@ -776,6 +1125,11 @@
       <div class="event-badge hidden" id="eventBadge"></div>
     </div>
 
+    <div class="customer-queue">
+      <span class="queue-label">👥 排隊中:</span>
+      <div class="queue-avatars" id="queueAvatars"></div>
+    </div>
+
     <div class="stage-indicator">
       <div class="stage-dot active" id="stage1">1</div>
       <span class="stage-lbl active" id="stage1Lbl">掃條碼</span>
@@ -786,6 +1140,8 @@
       <div class="stage-dot" id="stage3">3</div>
       <span class="stage-lbl" id="stage3Lbl">找零</span>
     </div>
+
+    <div class="task-bar" id="taskBar"></div>
 
     <div class="feedback" id="feedbackCheckout"></div>
 
@@ -833,7 +1189,8 @@
             <div class="count-badge">已數 <b id="countedNum">0</b> / <span id="totalNum">0</span></div>
           </div>
         </div>
-        <div class="panel">
+        <div class="panel" style="position:relative;">
+          <div class="easy-hint" id="easyHint"></div>
           <h2>果凍計算機 <span class="task">請算總金額</span></h2>
           <div class="calc-body">
             <div class="calc-display">
@@ -964,10 +1321,76 @@
   </div>
 </div>
 
+<!-- 商店背景裝飾 -->
+<div id="shopDeco"></div>
+
 <!-- 遊戲感視覺效果 -->
 <div id="successFlash"></div>
 <div id="confettiCanvas"></div>
 <div id="comboBurst"></div>
+
+<!-- 收藏 modal -->
+<div class="col-overlay" id="colOverlay">
+  <div class="col-card">
+    <div class="col-header">
+      <h2>🎁 我的收藏</h2>
+      <button class="col-close" id="colClose">✕</button>
+    </div>
+    <div class="col-tabs">
+      <button data-tab="stickers" class="active">🌟 貼紙</button>
+      <button data-tab="decos">🎈 裝飾</button>
+      <button data-tab="tasks">📋 任務</button>
+      <button data-tab="diff">⚙️ 難度</button>
+    </div>
+    <div class="col-panel">
+      <div id="colStickers" class="col-tab-content">
+        <div style="text-align:center; margin-bottom:12px; font-size:13px; color:var(--ink-soft);">
+          已收集 <b style="color:var(--coral-deep)"><span id="stickerCount">0</span></b> / <span id="stickerTotal">20</span> 張
+          <div style="font-size:11px; margin-top:2px;">服務 3 位客人抽 1 張</div>
+        </div>
+        <div class="sticker-grid" id="stickerGrid"></div>
+      </div>
+      <div id="colDecos" class="col-tab-content hidden">
+        <div style="text-align:center; margin-bottom:12px; font-size:13px; color:var(--ink-soft);">
+          🪙 金幣: <b style="color:var(--gold-deep)"><span id="coinsShown">0</span></b>
+          <div style="font-size:11px; margin-top:2px;">買下裝飾放到商店櫥窗~</div>
+        </div>
+        <div class="deco-grid" id="decoGrid"></div>
+      </div>
+      <div id="colTasks" class="col-tab-content hidden">
+        <div style="text-align:center; margin-bottom:12px; font-size:13px; color:var(--ink-soft);">今日任務</div>
+        <div id="taskDetail"></div>
+        <button id="refreshTasks" class="btn btn-ghost" style="margin-top:12px;">🔄 換 3 個新任務(-50 金幣)</button>
+      </div>
+      <div id="colDiff" class="col-tab-content hidden">
+        <div style="text-align:center; margin-bottom:12px; font-size:13px; color:var(--ink-soft);">選擇難度</div>
+        <div class="diff-options">
+          <div class="diff-opt" data-diff="easy">
+            <div class="diff-icon">🌱</div>
+            <div class="diff-info">
+              <div class="diff-name">幼幼模式</div>
+              <div class="diff-desc">計算機會提示正確答案,商品少一點</div>
+            </div>
+          </div>
+          <div class="diff-opt active" data-diff="normal">
+            <div class="diff-icon">⭐</div>
+            <div class="diff-info">
+              <div class="diff-name">一般模式</div>
+              <div class="diff-desc">正常遊玩,適合大部分年齡</div>
+            </div>
+          </div>
+          <div class="diff-opt" data-diff="hard">
+            <div class="diff-icon">🔥</div>
+            <div class="diff-info">
+              <div class="diff-name">挑戰模式</div>
+              <div class="diff-desc">耐心值變短,商品變多,XP 加倍</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -978,117 +1401,267 @@
     if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
     return audioCtx;
   }
+  // 全域主音量(讓所有音效統一變小)
+  const MASTER_VOL = 0.55;
+  function masterGain(ctx){
+    const g = ctx.createGain(); g.gain.value = MASTER_VOL;
+    g.connect(ctx.destination);
+    return g;
+  }
+
+  // 超市掃描 (真實收銀機的柔和嗶)
   function playBeep(){
     if(!soundOn) return; const ctx=getCtx(); if(!ctx) return;
     const now=ctx.currentTime;
+    const out = masterGain(ctx);
     const o=ctx.createOscillator(); const g=ctx.createGain();
-    o.type='square'; o.frequency.value=2500;
+    o.type='sine';  // sine 取代 square,不刺耳
+    o.frequency.value=1850;
     g.gain.setValueAtTime(0,now);
-    g.gain.linearRampToValueAtTime(0.15,now+.005);
-    g.gain.setValueAtTime(0.15,now+.06);
+    g.gain.linearRampToValueAtTime(0.14,now+.008);
+    g.gain.setValueAtTime(0.14,now+.055);
     g.gain.exponentialRampToValueAtTime(.001,now+.09);
-    o.connect(g); g.connect(ctx.destination);
+    o.connect(g); g.connect(out);
     o.start(now); o.stop(now+.1);
+    // 加一點高頻泛音讓聲音有電子感
+    const o2=ctx.createOscillator(); const g2=ctx.createGain();
+    o2.type='sine'; o2.frequency.value=3700;
+    g2.gain.setValueAtTime(0,now);
+    g2.gain.linearRampToValueAtTime(0.04,now+.008);
+    g2.gain.exponentialRampToValueAtTime(.001,now+.08);
+    o2.connect(g2); g2.connect(out);
+    o2.start(now); o2.stop(now+.09);
   }
+
+  // 紙鈔翻動聲(更柔和)
   function playPaper(){
     if(!soundOn) return; const ctx=getCtx(); if(!ctx) return;
     const now=ctx.currentTime;
-    const bs=ctx.sampleRate*0.15;
+    const out = masterGain(ctx);
+    const bs=ctx.sampleRate*0.14;
     const buf=ctx.createBuffer(1,bs,ctx.sampleRate);
     const d=buf.getChannelData(0);
-    for(let i=0;i<bs;i++){ d[i]=(Math.random()*2-1)*(1-i/bs)*0.4; }
+    // 中間強、頭尾弱的包絡(更像真的紙翻動)
+    for(let i=0;i<bs;i++){
+      const t=i/bs;
+      const env = Math.sin(t*Math.PI) * (1 - t*0.3);
+      d[i]=(Math.random()*2-1)*env*0.3;
+    }
     const s=ctx.createBufferSource(); s.buffer=buf;
-    const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=2500;
-    const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=4000; bp.Q.value=.7;
-    const g=ctx.createGain(); g.gain.setValueAtTime(0.7,now); g.gain.exponentialRampToValueAtTime(.001,now+.15);
-    s.connect(hp); hp.connect(bp); bp.connect(g); g.connect(ctx.destination);
-    s.start(now); s.stop(now+.16);
+    const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1800;
+    const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=3800; bp.Q.value=1.2;
+    const g=ctx.createGain(); g.gain.value=.4;  // 從 0.7 降到 0.4
+    s.connect(hp); hp.connect(bp); bp.connect(g); g.connect(out);
+    s.start(now); s.stop(now+.15);
   }
+
+  // 硬幣叮 (硬幣掉地板彈跳好幾次直到停止)
   function playCoin(){
     if(!soundOn) return; const ctx=getCtx(); if(!ctx) return;
     const now=ctx.currentTime;
-    [2100,2800,3600].forEach((f,i)=>{
-      const o=ctx.createOscillator(); const g=ctx.createGain();
-      o.type='sine'; o.frequency.value=f;
-      g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(.15,now+.005);
-      g.gain.exponentialRampToValueAtTime(.001,now+.3);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(now+i*.005); o.stop(now+.35);
+    const out = masterGain(ctx);
+    // 模擬硬幣落地:第一次撞擊最重,之後越彈越輕、間隔越來越短
+    // 時間間隔遵循物理彈跳規律(每次約前次 0.7 倍)
+    const bounces = [
+      {time: 0.000, vol: 1.00, freq: 3600},  // 主撞擊
+      {time: 0.155, vol: 0.55, freq: 3750},  // 第一彈
+      {time: 0.265, vol: 0.32, freq: 3900},  // 第二彈
+      {time: 0.342, vol: 0.20, freq: 4050},  // 第三彈
+      {time: 0.396, vol: 0.13, freq: 4200},  // 第四彈
+      {time: 0.434, vol: 0.08, freq: 4350},  // 第五彈
+      {time: 0.461, vol: 0.05, freq: 4500},  // 最後一彈,幾乎聽不到
+    ];
+    bounces.forEach(b => {
+      const t = now + b.time;
+      // 每次觸擊 tick(高頻噪音爆點)
+      const bs = Math.floor(ctx.sampleRate * 0.005);
+      const buf = ctx.createBuffer(1, bs, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for(let j=0; j<bs; j++){ d[j] = (Math.random()*2-1) * Math.pow(1-j/bs, 2) * 0.6; }
+      const s = ctx.createBufferSource(); s.buffer = buf;
+      const hp = ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value = 3500;
+      const tg = ctx.createGain(); tg.gain.value = 0.22 * b.vol;
+      s.connect(hp); hp.connect(tg); tg.connect(out);
+      s.start(t);
+      // 金屬共振 ring(每次持續時間依音量比例縮短)
+      const ringDur = 0.18 * b.vol + 0.04;
+      [b.freq, b.freq * 1.5, b.freq * 2.1].forEach((f, k) => {
+        const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, t + .002);
+        o.frequency.exponentialRampToValueAtTime(f * 0.92, t + ringDur);
+        g.gain.setValueAtTime(0, t + .002);
+        g.gain.linearRampToValueAtTime(Math.max(.003, 0.1 * b.vol - k*.018), t + .006);
+        g.gain.exponentialRampToValueAtTime(.001, t + ringDur);
+        o.connect(g); g.connect(out);
+        o.start(t + .002); o.stop(t + ringDur + .02);
+      });
     });
+    // 尾巴:硬幣在地板上轉動的低頻擾動(可選,讓聲音更真實地「停下來」)
+    const rollStart = now + 0.48;
+    const rollO = ctx.createOscillator(); const rollG = ctx.createGain();
+    rollO.type = 'sine';
+    rollO.frequency.setValueAtTime(220, rollStart);
+    rollO.frequency.linearRampToValueAtTime(160, rollStart + 0.3);
+    rollG.gain.setValueAtTime(0, rollStart);
+    rollG.gain.linearRampToValueAtTime(0.035, rollStart + 0.05);
+    rollG.gain.exponentialRampToValueAtTime(.001, rollStart + 0.3);
+    rollO.connect(rollG); rollG.connect(out);
+    rollO.start(rollStart); rollO.stop(rollStart + 0.32);
   }
+
+  // 計算機按鍵 (更真實的機械鍵盤 clickety-clack)
   function playJellyKey(){
     if(!soundOn) return; const ctx=getCtx(); if(!ctx) return;
     const now=ctx.currentTime;
-    const o=ctx.createOscillator(); const g=ctx.createGain();
-    o.type='sine';
-    o.frequency.setValueAtTime(600,now);
-    o.frequency.exponentialRampToValueAtTime(200,now+.08);
-    g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(.3,now+.005);
-    g.gain.exponentialRampToValueAtTime(.001,now+.1);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(now); o.stop(now+.12);
+    const out = masterGain(ctx);
+    // Part 1: 極短高頻 click(彈簧觸擊瞬間)
+    const clickBs = Math.floor(ctx.sampleRate * 0.006);
+    const clickBuf = ctx.createBuffer(1, clickBs, ctx.sampleRate);
+    const clickD = clickBuf.getChannelData(0);
+    for(let i=0; i<clickBs; i++){
+      clickD[i] = (Math.random()*2-1) * Math.pow(1-i/clickBs, 1.5) * 0.7;
+    }
+    const clickS = ctx.createBufferSource(); clickS.buffer = clickBuf;
+    const clickHp = ctx.createBiquadFilter(); clickHp.type='highpass'; clickHp.frequency.value = 4500;
+    const clickBp = ctx.createBiquadFilter(); clickBp.type='bandpass'; clickBp.frequency.value = 7000; clickBp.Q.value = 3;
+    const clickG = ctx.createGain(); clickG.gain.value = 0.28;
+    clickS.connect(clickHp); clickHp.connect(clickBp); clickBp.connect(clickG); clickG.connect(out);
+    clickS.start(now);
+    // Part 2: "clack" 中頻塑膠鍵帽觸擊
+    const clackO = ctx.createOscillator(); const clackG = ctx.createGain();
+    clackO.type = 'triangle';
+    clackO.frequency.setValueAtTime(750, now + .002);
+    clackO.frequency.exponentialRampToValueAtTime(380, now + .035);
+    clackG.gain.setValueAtTime(0, now + .002);
+    clackG.gain.linearRampToValueAtTime(0.09, now + .006);
+    clackG.gain.exponentialRampToValueAtTime(.001, now + .055);
+    clackO.connect(clackG); clackG.connect(out);
+    clackO.start(now + .002); clackO.stop(now + .06);
+    // Part 3: 低頻 thump(按到底的實感)
+    const thumpO = ctx.createOscillator(); const thumpG = ctx.createGain();
+    thumpO.type = 'sine';
+    thumpO.frequency.setValueAtTime(170, now + .008);
+    thumpO.frequency.exponentialRampToValueAtTime(75, now + .045);
+    thumpG.gain.setValueAtTime(0, now + .008);
+    thumpG.gain.linearRampToValueAtTime(0.13, now + .014);
+    thumpG.gain.exponentialRampToValueAtTime(.001, now + .07);
+    thumpO.connect(thumpG); thumpG.connect(out);
+    thumpO.start(now + .008); thumpO.stop(now + .08);
   }
+
+  // 答對(柔和的三音鐘聲 + 泛音)
   function playSuccess(){
     if(!soundOn) return; const ctx=getCtx(); if(!ctx) return;
     const now=ctx.currentTime;
+    const out = masterGain(ctx);
     [523,659,784].forEach((f,i)=>{
+      // 主音
       const o=ctx.createOscillator(); const g=ctx.createGain();
-      o.type='triangle'; o.frequency.value=f;
+      o.type='sine'; o.frequency.value=f;
       const st=now+i*.08;
-      g.gain.setValueAtTime(0,st); g.gain.linearRampToValueAtTime(.2,st+.02);
-      g.gain.exponentialRampToValueAtTime(.001,st+.25);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(st); o.stop(st+.3);
+      g.gain.setValueAtTime(0,st); g.gain.linearRampToValueAtTime(.13,st+.015);
+      g.gain.exponentialRampToValueAtTime(.001,st+.4);
+      o.connect(g); g.connect(out);
+      o.start(st); o.stop(st+.45);
+      // 三倍頻泛音(讓聲音有鐘聲的清脆感)
+      const o2=ctx.createOscillator(); const g2=ctx.createGain();
+      o2.type='sine'; o2.frequency.value=f*3;
+      g2.gain.setValueAtTime(0,st); g2.gain.linearRampToValueAtTime(.025,st+.015);
+      g2.gain.exponentialRampToValueAtTime(.001,st+.25);
+      o2.connect(g2); g2.connect(out);
+      o2.start(st); o2.stop(st+.3);
     });
   }
+
+  // 答錯(柔和的兩音 uh-oh 下降)
   function playError(){
     if(!soundOn) return; const ctx=getCtx(); if(!ctx) return;
     const now=ctx.currentTime;
-    const o=ctx.createOscillator(); const g=ctx.createGain();
-    o.type='sawtooth';
-    o.frequency.setValueAtTime(220,now);
-    o.frequency.linearRampToValueAtTime(140,now+.2);
-    g.gain.setValueAtTime(.15,now); g.gain.exponentialRampToValueAtTime(.001,now+.25);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(now); o.stop(now+.26);
+    const out = masterGain(ctx);
+    [392, 294].forEach((f,i) => {  // G4 → D4 溫和下降
+      const o=ctx.createOscillator(); const g=ctx.createGain();
+      o.type='triangle'; o.frequency.value=f;
+      const st=now+i*.14;
+      g.gain.setValueAtTime(0,st); g.gain.linearRampToValueAtTime(.11,st+.02);
+      g.gain.exponentialRampToValueAtTime(.001,st+.25);
+      o.connect(g); g.connect(out);
+      o.start(st); o.stop(st+.3);
+    });
   }
+
+  // 開心 / 客人滿意(甜美旋律 + 收銀機 cha-ching 尾巴)
   function playHappy(){
     if(!soundOn) return; const ctx=getCtx(); if(!ctx) return;
     const now=ctx.currentTime;
+    const out = masterGain(ctx);
     [659,784,988,1319].forEach((f,i)=>{
       const o=ctx.createOscillator(); const g=ctx.createGain();
-      o.type='triangle'; o.frequency.value=f;
-      const st=now+i*.09;
-      g.gain.setValueAtTime(0,st); g.gain.linearRampToValueAtTime(.18,st+.02);
-      g.gain.exponentialRampToValueAtTime(.001,st+.3);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(st); o.stop(st+.32);
+      o.type='sine'; o.frequency.value=f;
+      const st=now+i*.08;
+      g.gain.setValueAtTime(0,st); g.gain.linearRampToValueAtTime(.13,st+.015);
+      g.gain.exponentialRampToValueAtTime(.001,st+.32);
+      o.connect(g); g.connect(out);
+      o.start(st); o.stop(st+.35);
+      // 二倍泛音
+      const o2=ctx.createOscillator(); const g2=ctx.createGain();
+      o2.type='sine'; o2.frequency.value=f*2;
+      g2.gain.setValueAtTime(0,st); g2.gain.linearRampToValueAtTime(.03,st+.015);
+      g2.gain.exponentialRampToValueAtTime(.001,st+.2);
+      o2.connect(g2); g2.connect(out);
+      o2.start(st); o2.stop(st+.25);
     });
+    // 尾巴的收銀機 ping (cha-ching 感)
+    const chStart = now + .4;
+    const oc=ctx.createOscillator(); const gc=ctx.createGain();
+    oc.type='sine';
+    oc.frequency.setValueAtTime(3200, chStart);
+    oc.frequency.exponentialRampToValueAtTime(2400, chStart+.35);
+    gc.gain.setValueAtTime(0, chStart);
+    gc.gain.linearRampToValueAtTime(.09, chStart+.005);
+    gc.gain.exponentialRampToValueAtTime(.001, chStart+.45);
+    oc.connect(gc); gc.connect(out);
+    oc.start(chStart); oc.stop(chStart+.5);
   }
+
+  // 升級(華麗小號 fanfare)
   function playLevelUp(){
     if(!soundOn) return; const ctx=getCtx(); if(!ctx) return;
     const now=ctx.currentTime;
+    const out = masterGain(ctx);
     [523,659,784,1047,1319,1568].forEach((f,i)=>{
       const o=ctx.createOscillator(); const g=ctx.createGain();
-      o.type='triangle'; o.frequency.value=f;
-      const st=now+i*.1;
-      g.gain.setValueAtTime(0,st); g.gain.linearRampToValueAtTime(.22,st+.02);
-      g.gain.exponentialRampToValueAtTime(.001,st+.35);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(st); o.stop(st+.4);
+      o.type='sine'; o.frequency.value=f;
+      const st=now+i*.09;
+      g.gain.setValueAtTime(0,st); g.gain.linearRampToValueAtTime(.15,st+.015);
+      g.gain.exponentialRampToValueAtTime(.001,st+.42);
+      o.connect(g); g.connect(out);
+      o.start(st); o.stop(st+.45);
+      // 五度和聲
+      const o2=ctx.createOscillator(); const g2=ctx.createGain();
+      o2.type='sine'; o2.frequency.value=f*1.5;
+      g2.gain.setValueAtTime(0,st); g2.gain.linearRampToValueAtTime(.05,st+.015);
+      g2.gain.exponentialRampToValueAtTime(.001,st+.3);
+      o2.connect(g2); g2.connect(out);
+      o2.start(st); o2.stop(st+.35);
     });
   }
+
+  // 客人生氣(像嘆氣的低音下降)
   function playAngry(){
     if(!soundOn) return; const ctx=getCtx(); if(!ctx) return;
     const now=ctx.currentTime;
+    const out = masterGain(ctx);
     const o=ctx.createOscillator(); const g=ctx.createGain();
-    o.type='sawtooth';
-    o.frequency.setValueAtTime(180,now);
-    o.frequency.linearRampToValueAtTime(80,now+.4);
-    g.gain.setValueAtTime(.15,now);
-    g.gain.exponentialRampToValueAtTime(.001,now+.5);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(now); o.stop(now+.5);
+    o.type='triangle';
+    o.frequency.setValueAtTime(220,now);
+    o.frequency.linearRampToValueAtTime(130,now+.5);
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(.11,now+.1);
+    g.gain.setValueAtTime(.11,now+.28);
+    g.gain.exponentialRampToValueAtTime(.001,now+.55);
+    o.connect(g); g.connect(out);
+    o.start(now); o.stop(now+.6);
   }
   const soundToggle=document.getElementById('soundToggle');
   soundToggle.addEventListener('click',()=>{
@@ -1101,48 +1674,165 @@
   // ============ 台幣 SVG ============
   function billSVG(v){
     const cfg={
-      1000:{bg1:'#4A6B87',bg2:'#6890B0',deep:'#2E4A66',txt:'壹仟圓'},
-      500:{bg1:'#8A5A38',bg2:'#B37B4E',deep:'#5E3B22',txt:'伍佰圓'},
-      100:{bg1:'#A83935',bg2:'#C55450',deep:'#762421',txt:'壹佰圓'},
+      1000:{
+        bg1:'#7CA1BC', bg2:'#5A87A8', bg3:'#4A6B87', deep:'#2E4A66',
+        accent:'#B8D4A8', txt:'壹仟圓', scene:'globe',
+      },
+      500:{
+        bg1:'#C39B6E', bg2:'#A67849', bg3:'#8A5A38', deep:'#5E3B22',
+        accent:'#E8CFA8', txt:'伍佰圓', scene:'baseball',
+      },
+      100:{
+        bg1:'#D9615B', bg2:'#B94540', bg3:'#A83935', deep:'#762421',
+        accent:'#F5D0B8', txt:'壹佰圓', scene:'portrait',
+      },
     }[v];
+    const scenes = {
+      portrait: `
+        <!-- 孫中山肖像 -->
+        <ellipse cx="42" cy="60" rx="24" ry="30" fill="${cfg.accent}" opacity="0.25"/>
+        <ellipse cx="42" cy="60" rx="24" ry="30" fill="none" stroke="${cfg.deep}" stroke-width="0.8" opacity="0.7"/>
+        <!-- 頭髮 -->
+        <path d="M32 44 Q42 34 52 44 L52 50 Q42 43 32 50 Z" fill="${cfg.deep}" opacity="0.65"/>
+        <!-- 臉 -->
+        <ellipse cx="42" cy="52" rx="8" ry="10" fill="${cfg.deep}" opacity="0.5"/>
+        <!-- 眉毛 & 眼 -->
+        <ellipse cx="39" cy="51" rx="1.2" ry="0.8" fill="${cfg.deep}" opacity="0.9"/>
+        <ellipse cx="45" cy="51" rx="1.2" ry="0.8" fill="${cfg.deep}" opacity="0.9"/>
+        <!-- 鬍子 -->
+        <path d="M38 58 Q42 60 46 58" stroke="${cfg.deep}" stroke-width="0.6" fill="none" opacity="0.7"/>
+        <!-- 肩膀西裝 -->
+        <path d="M24 70 Q42 62 60 70 L60 86 Q42 82 24 86 Z" fill="${cfg.deep}" opacity="0.55"/>
+        <!-- 領口 V字 -->
+        <path d="M38 68 L42 76 L46 68" stroke="${cfg.deep}" stroke-width="0.6" fill="none" opacity="0.8"/>
+        <path d="M40 72 L44 72 L45 76 L39 76 Z" fill="${cfg.deep}" opacity="0.75"/>
+      `,
+      baseball: `
+        <!-- 小朋友運動場景 -->
+        <ellipse cx="42" cy="60" rx="26" ry="30" fill="${cfg.accent}" opacity="0.3"/>
+        <ellipse cx="42" cy="60" rx="26" ry="30" fill="none" stroke="${cfg.deep}" stroke-width="0.8" opacity="0.6"/>
+        <!-- 三個小朋友剪影 -->
+        <circle cx="30" cy="50" r="3.5" fill="${cfg.deep}" opacity="0.7"/>
+        <path d="M26 54 L34 54 L36 70 L28 74 L24 70 Z" fill="${cfg.deep}" opacity="0.7"/>
+        <circle cx="42" cy="46" r="4" fill="${cfg.deep}" opacity="0.75"/>
+        <path d="M37 51 L47 51 L49 72 L41 76 L35 72 Z" fill="${cfg.deep}" opacity="0.75"/>
+        <circle cx="54" cy="50" r="3.5" fill="${cfg.deep}" opacity="0.7"/>
+        <path d="M50 54 L58 54 L60 70 L52 74 L48 70 Z" fill="${cfg.deep}" opacity="0.7"/>
+        <!-- 球棒 -->
+        <line x1="40" y1="60" x2="52" y2="46" stroke="${cfg.deep}" stroke-width="1.2" opacity="0.8"/>
+        <!-- 球 -->
+        <circle cx="55" cy="44" r="1.8" fill="#fff" opacity="0.9"/>
+        <!-- 地面 -->
+        <path d="M18 82 Q42 78 66 82" stroke="${cfg.deep}" stroke-width="0.6" fill="none" opacity="0.5"/>
+      `,
+      globe: `
+        <!-- 小朋友看地球儀 -->
+        <ellipse cx="42" cy="60" rx="26" ry="30" fill="${cfg.accent}" opacity="0.3"/>
+        <ellipse cx="42" cy="60" rx="26" ry="30" fill="none" stroke="${cfg.deep}" stroke-width="0.8" opacity="0.6"/>
+        <!-- 地球儀主體 -->
+        <circle cx="42" cy="60" r="11" fill="${cfg.deep}" opacity="0.35"/>
+        <circle cx="42" cy="60" r="11" fill="none" stroke="${cfg.deep}" stroke-width="0.7" opacity="0.9"/>
+        <!-- 經緯線 -->
+        <ellipse cx="42" cy="60" rx="11" ry="4" fill="none" stroke="${cfg.deep}" stroke-width="0.4" opacity="0.7"/>
+        <ellipse cx="42" cy="60" rx="4" ry="11" fill="none" stroke="${cfg.deep}" stroke-width="0.4" opacity="0.6"/>
+        <line x1="42" y1="49" x2="42" y2="71" stroke="${cfg.deep}" stroke-width="0.4" opacity="0.6"/>
+        <!-- 大陸形狀(隨意) -->
+        <path d="M38 56 Q42 54 46 57 Q45 61 42 62 Q39 61 38 56 Z" fill="${cfg.deep}" opacity="0.55"/>
+        <path d="M40 65 Q44 66 46 68 Q43 70 41 69 Z" fill="${cfg.deep}" opacity="0.55"/>
+        <!-- 支架 -->
+        <line x1="42" y1="71" x2="42" y2="80" stroke="${cfg.deep}" stroke-width="1.2" opacity="0.7"/>
+        <path d="M35 80 L49 80" stroke="${cfg.deep}" stroke-width="1.5" opacity="0.7"/>
+        <!-- 兩個小人頭 -->
+        <circle cx="27" cy="46" r="3" fill="${cfg.deep}" opacity="0.7"/>
+        <path d="M24 49 L30 49 L31 58 L26 60 L23 58 Z" fill="${cfg.deep}" opacity="0.6"/>
+        <circle cx="57" cy="46" r="3" fill="${cfg.deep}" opacity="0.7"/>
+        <path d="M54 49 L60 49 L61 58 L56 60 L53 58 Z" fill="${cfg.deep}" opacity="0.6"/>
+      `,
+    };
     return `<svg viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
       <defs>
         <linearGradient id="bg${v}" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="${cfg.bg1}"/><stop offset="1" stop-color="${cfg.bg2}"/>
+          <stop offset="0" stop-color="${cfg.bg1}"/>
+          <stop offset="0.5" stop-color="${cfg.bg2}"/>
+          <stop offset="1" stop-color="${cfg.bg3}"/>
         </linearGradient>
+        <pattern id="pat${v}" x="0" y="0" width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="2.5" cy="2.5" r="0.3" fill="${cfg.deep}" opacity="0.15"/>
+        </pattern>
       </defs>
       <rect width="220" height="112" fill="url(#bg${v})"/>
-      <rect x="4" y="4" width="212" height="104" fill="none" stroke="${cfg.deep}" stroke-width="1.2" opacity="0.6"/>
-      <ellipse cx="42" cy="56" rx="26" ry="34" fill="${cfg.deep}" opacity="0.25"/>
-      <ellipse cx="42" cy="56" rx="26" ry="34" fill="none" stroke="${cfg.deep}" stroke-width="1"/>
-      <circle cx="42" cy="46" r="10" fill="${cfg.deep}" opacity="0.4"/>
-      <path d="M28 68 Q42 58 56 68 L56 78 L28 78 Z" fill="${cfg.deep}" opacity="0.4"/>
-      <text x="140" y="52" font-family="Georgia,serif" font-weight="900" font-size="42" fill="#fff" text-anchor="middle" opacity="0.95">${v}</text>
-      <text x="140" y="72" font-family="Georgia,serif" font-size="9" fill="#fff" text-anchor="middle" opacity="0.85" letter-spacing="1">TAIWAN</text>
-      <text x="140" y="88" font-family="serif" font-size="11" fill="#fff" text-anchor="middle" opacity="0.9" font-weight="700">${cfg.txt}</text>
-      <text x="200" y="24" font-family="Georgia,serif" font-weight="800" font-size="14" fill="#fff" text-anchor="end" opacity="0.9">${v}</text>
-      <text x="20" y="104" font-family="Georgia,serif" font-weight="800" font-size="14" fill="#fff" opacity="0.9">${v}</text>
+      <rect width="220" height="112" fill="url(#pat${v})"/>
+      <!-- 邊框 -->
+      <rect x="3" y="3" width="214" height="106" fill="none" stroke="${cfg.deep}" stroke-width="1.4" opacity="0.75"/>
+      <rect x="7" y="7" width="206" height="98" fill="none" stroke="${cfg.deep}" stroke-width="0.4" opacity="0.5"/>
+      <!-- 頂部 中華民國 -->
+      <text x="110" y="18" font-family="serif" font-weight="700" font-size="7" fill="${cfg.deep}" text-anchor="middle" letter-spacing="4" opacity="0.85">中 華 民 國</text>
+      <!-- 場景 -->
+      ${scenes[cfg.scene]}
+      <!-- 中央大面額 -->
+      <text x="150" y="55" font-family="Georgia,serif" font-weight="900" font-size="38" fill="#fff" text-anchor="middle" opacity="0.98">${v}</text>
+      <!-- 中文面額 -->
+      <text x="150" y="72" font-family="serif" font-size="11" fill="#fff" text-anchor="middle" opacity="0.95" font-weight="700" letter-spacing="2">${cfg.txt}</text>
+      <!-- 底部 TAIWAN -->
+      <text x="150" y="86" font-family="Georgia,serif" font-size="6.5" fill="#fff" text-anchor="middle" opacity="0.75" letter-spacing="2.5">TAIWAN R.O.C.</text>
+      <!-- 底部中央銀行 -->
+      <text x="110" y="102" font-family="serif" font-weight="600" font-size="5.5" fill="${cfg.deep}" text-anchor="middle" letter-spacing="1.5" opacity="0.7">CENTRAL BANK OF TAIWAN</text>
+      <!-- 四角面額 -->
+      <text x="14" y="22" font-family="Georgia,serif" font-weight="800" font-size="13" fill="#fff" opacity="0.95">${v}</text>
+      <text x="206" y="22" font-family="Georgia,serif" font-weight="800" font-size="13" fill="#fff" text-anchor="end" opacity="0.95">${v}</text>
+      <!-- 序號 -->
+      <text x="184" y="34" font-family="Georgia,serif" font-size="5" fill="${cfg.deep}" text-anchor="middle" opacity="0.7">AA 123456 CA</text>
+      <!-- 花紋印章 -->
+      <circle cx="186" cy="84" r="7.5" fill="none" stroke="#fff" stroke-width="0.7" opacity="0.55"/>
+      <circle cx="186" cy="84" r="4" fill="none" stroke="#fff" stroke-width="0.5" opacity="0.55"/>
+      <text x="186" y="86" font-family="serif" font-size="5" fill="#fff" text-anchor="middle" opacity="0.7" font-weight="800">${v}</text>
     </svg>`;
   }
   function coinSVG(v){
     const cfg={
-      50:{r1:'#D4A94A',r2:'#8A6820',edge:'#6E5115',txt:'#3E2E0B'},
-      10:{r1:'#C9C9C9',r2:'#6E6E6E',edge:'#4E4E4E',txt:'#2A2A2A'},
-      5:{r1:'#D4D4D4',r2:'#7A7A7A',edge:'#5A5A5A',txt:'#2A2A2A'},
-      1:{r1:'#DADADA',r2:'#808080',edge:'#606060',txt:'#2A2A2A'},
+      50:{r1:'#F3D078', r2:'#B08028', edge:'#8A5F1A', txt:'#3E2A08'},
+      10:{r1:'#E4E4E4', r2:'#8A8A8A', edge:'#5A5A5A', txt:'#1A1A1A'},
+      5: {r1:'#DEDEDE', r2:'#8E8E8E', edge:'#5E5E5E', txt:'#1A1A1A'},
+      1: {r1:'#DADADA', r2:'#909090', edge:'#606060', txt:'#1A1A1A'},
     }[v];
+    const numSize = v>=10 ? 36 : 30;
     return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <radialGradient id="cg${v}" cx="0.35" cy="0.3" r="0.9">
-          <stop offset="0" stop-color="${cfg.r1}"/><stop offset="1" stop-color="${cfg.r2}"/>
+        <radialGradient id="cg${v}" cx="0.32" cy="0.28" r="0.95">
+          <stop offset="0" stop-color="${cfg.r1}"/>
+          <stop offset="0.65" stop-color="${cfg.r1}" stop-opacity="0.9"/>
+          <stop offset="1" stop-color="${cfg.r2}"/>
         </radialGradient>
+        <path id="topArc${v}" d="M 22 52 A 28 28 0 0 1 78 52" fill="none"/>
+        <path id="botArc${v}" d="M 22 52 A 28 28 0 0 0 78 52" fill="none"/>
       </defs>
+      <!-- 外圈邊緣 -->
       <circle cx="50" cy="50" r="48" fill="${cfg.edge}"/>
-      <circle cx="50" cy="50" r="44" fill="url(#cg${v})"/>
-      <circle cx="50" cy="50" r="36" fill="none" stroke="${cfg.edge}" stroke-width="0.8" opacity="0.4"/>
-      <text x="50" y="62" font-family="Georgia,serif" font-weight="900"
-            font-size="${v>=10?42:36}" fill="${cfg.txt}" text-anchor="middle">${v}</text>
-      <ellipse cx="36" cy="30" rx="16" ry="8" fill="#fff" opacity="0.25"/>
+      <!-- 邊緣鋸齒 -->
+      ${Array.from({length:60},(_,i)=>{
+        const a=i*6*Math.PI/180;
+        const x1=50+Math.cos(a)*44.5,y1=50+Math.sin(a)*44.5;
+        const x2=50+Math.cos(a)*47.8,y2=50+Math.sin(a)*47.8;
+        return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${cfg.edge}" stroke-width="0.7" opacity="0.7"/>`;
+      }).join('')}
+      <!-- 主體 -->
+      <circle cx="50" cy="50" r="43" fill="url(#cg${v})"/>
+      <!-- 內圓 -->
+      <circle cx="50" cy="50" r="38" fill="none" stroke="${cfg.edge}" stroke-width="0.5" opacity="0.5"/>
+      <!-- 頂部弧字:中華民國 -->
+      <text font-family="serif" font-weight="700" font-size="6.5" fill="${cfg.txt}" letter-spacing="2" opacity="0.9">
+        <textPath href="#topArc${v}" startOffset="50%" text-anchor="middle">中 華 民 國</textPath>
+      </text>
+      <!-- 中央面額大字 -->
+      <text x="50" y="${v>=10 ? 68 : 64}" font-family="Georgia,serif" font-weight="900" font-size="${numSize}" fill="${cfg.txt}" text-anchor="middle">${v}</text>
+      <!-- 底部弧字:圓 -->
+      <text x="50" y="86" font-family="serif" font-weight="700" font-size="7" fill="${cfg.txt}" text-anchor="middle" letter-spacing="2" opacity="0.85">圓</text>
+      <!-- 左右小裝飾 -->
+      <circle cx="20" cy="50" r="1.5" fill="${cfg.txt}" opacity="0.6"/>
+      <circle cx="80" cy="50" r="1.5" fill="${cfg.txt}" opacity="0.6"/>
+      <!-- 反光 -->
+      <ellipse cx="36" cy="28" rx="14" ry="6" fill="#fff" opacity="0.3"/>
+      <ellipse cx="38" cy="26" rx="6" ry="2.5" fill="#fff" opacity="0.4"/>
     </svg>`;
   }
   const DENOMS=[
@@ -1214,12 +1904,25 @@
     couponsUsed: 0,
     fastServe: 0,
     badges: [],
+    coins: 0,
+    stickers: [],
+    decorations: [],
+    equippedDeco: null,
+    difficulty: 'normal', // 'easy'|'normal'|'hard'
+    dailyTasks: [],
+    stickerCounter: 0, // 每 3 位客人抽一張
   };
   try{
     const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
     if(saved) state = Object.assign(state, saved);
   }catch(e){}
   function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+  function ensureDailyTasks(){
+    if(!state.dailyTasks || state.dailyTasks.length === 0){
+      state.dailyTasks = generateDailyTasks();
+      saveState();
+    }
+  }
 
   // 目前 combo 只維持在 session
   let combo = 0;
@@ -1390,6 +2093,280 @@
   renderLevel();
   updateCombo();
 
+  // ============ 金幣 + 貼紙 + 裝飾 + 任務 + 難度 ============
+  const coinsNumEl = document.getElementById('coinsNum');
+  const shopDecoEl = document.getElementById('shopDeco');
+  function renderCoins(){ coinsNumEl.textContent = state.coins; }
+  function renderShopDeco(){
+    if(state.equippedDeco){
+      const d = DECORATIONS.find(x=>x.id === state.equippedDeco);
+      shopDecoEl.textContent = d ? d.emoji : '';
+    } else { shopDecoEl.textContent = ''; }
+  }
+  function addCoins(amt){
+    state.coins += amt;
+    saveState();
+    renderCoins();
+  }
+
+  function maybeUnlockSticker(){
+    state.stickerCounter += 1;
+    if(state.stickerCounter >= 3){
+      state.stickerCounter = 0;
+      // 抽一張還沒收的
+      const owned = new Set(state.stickers);
+      const available = STICKERS.filter(s => !owned.has(s.id));
+      if(available.length === 0){ saveState(); return null; }
+      // 依稀有度加權
+      const weights = {common:5, uncommon:2, rare:1};
+      const pool = [];
+      available.forEach(s => {
+        const w = weights[s.rarity] || 1;
+        for(let i=0;i<w;i++) pool.push(s);
+      });
+      const s = pool[Math.floor(Math.random()*pool.length)];
+      state.stickers.push(s.id);
+      saveState();
+      renderStickers();
+      return s;
+    }
+    saveState();
+    return null;
+  }
+
+  // Task progress
+  function updateTasksAfterServe(customer, mode, comboVal){
+    ensureDailyTasks();
+    let changed = false;
+    let allDone = true;
+    state.dailyTasks.forEach(t => {
+      if(t.done >= t.need) return;
+      switch(t.type){
+        case 'served':
+          t.done += 1; changed = true; break;
+        case 'combo':
+          if(comboVal >= (t.threshold||3)){ t.done = t.need; changed = true; } break;
+        case 'tip':
+          if(mode === 'tip'){ t.done = t.need; changed = true; } break;
+        case 'coupon':
+          if(customer.event && customer.event.discount){ t.done = t.need; changed = true; } break;
+        case 'sell':
+          const sellCount = customer.items.filter(i => i.emoji === t.target).length;
+          if(sellCount > 0){ t.done += sellCount; changed = true; } break;
+        case 'serve_type':
+          if(customer.personality === t.target){ t.done = t.need; changed = true; } break;
+      }
+      if(t.done > t.need) t.done = t.need;
+      if(t.done < t.need) allDone = false;
+    });
+    // 檢查任務完成
+    const rewards = [];
+    state.dailyTasks.forEach(t => {
+      if(t.done >= t.need && !t.claimed){
+        t.claimed = true;
+        state.coins += t.reward;
+        state.xp += t.reward;
+        rewards.push(t);
+        changed = true;
+      }
+    });
+    if(changed) saveState();
+    renderTaskBar();
+    if(rewards.length > 0){
+      rewards.forEach((r, i) => {
+        setTimeout(()=>{
+          const el = document.createElement('div');
+          el.className = 'xp-float';
+          el.style.background = 'linear-gradient(135deg,#7DCEA0,#4CA080)';
+          el.textContent = `✓ 任務完成! +${r.reward}`;
+          el.style.left = (window.innerWidth/2)+'px';
+          el.style.top = (window.innerHeight/2 - 80)+'px';
+          document.body.appendChild(el);
+          setTimeout(()=>el.remove(), 1500);
+          playHappy();
+        }, i * 300);
+      });
+      renderCoins();
+      renderLevel();
+    }
+    // 如果全部任務完成 → 補新的
+    if(state.dailyTasks.every(t => t.done >= t.need)){
+      setTimeout(()=>{
+        state.dailyTasks = generateDailyTasks();
+        saveState();
+        renderTaskBar();
+      }, 2000);
+    }
+  }
+
+  // Render task bar
+  const taskBar = document.getElementById('taskBar');
+  function renderTaskBar(){
+    ensureDailyTasks();
+    taskBar.innerHTML = '';
+    state.dailyTasks.forEach(t => {
+      const el = document.createElement('div');
+      el.className = 'task-item' + (t.done>=t.need ? ' done' : '');
+      const pct = Math.min(100, (t.done/t.need)*100);
+      el.innerHTML = `
+        <div class="task-emoji">${t.emoji}</div>
+        <div class="task-info">
+          <div class="task-desc">${t.desc}</div>
+          <div class="task-progress">
+            <span>${t.done}/${t.need}</span>
+            <div class="task-bar-fill"><div style="width:${pct}%"></div></div>
+          </div>
+        </div>
+        <div class="task-reward">+${t.reward}🪙</div>
+      `;
+      taskBar.appendChild(el);
+    });
+  }
+
+  // Collection modal
+  const colOverlay = document.getElementById('colOverlay');
+  const collectionBtn = document.getElementById('collectionBtn');
+  const colClose = document.getElementById('colClose');
+  const stickerGrid = document.getElementById('stickerGrid');
+  const stickerCountEl = document.getElementById('stickerCount');
+  const stickerTotalEl = document.getElementById('stickerTotal');
+  const decoGrid = document.getElementById('decoGrid');
+  const coinsShownEl = document.getElementById('coinsShown');
+  const taskDetail = document.getElementById('taskDetail');
+  const refreshTasksBtn = document.getElementById('refreshTasks');
+
+  collectionBtn.addEventListener('click', ()=>{
+    renderStickers();
+    renderDecoGrid();
+    renderTaskDetail();
+    updateDiffUI();
+    colOverlay.classList.add('show');
+  });
+  colClose.addEventListener('click', ()=> colOverlay.classList.remove('show'));
+  colOverlay.addEventListener('click', (e)=>{
+    if(e.target === colOverlay) colOverlay.classList.remove('show');
+  });
+
+  // Tab switching
+  document.querySelectorAll('.col-tabs button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.col-tabs button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.col-tab-content').forEach(c=>c.classList.add('hidden'));
+      const target = {stickers:'colStickers', decos:'colDecos', tasks:'colTasks', diff:'colDiff'}[tab];
+      document.getElementById(target).classList.remove('hidden');
+    });
+  });
+
+  function renderStickers(){
+    stickerCountEl.textContent = state.stickers.length;
+    stickerTotalEl.textContent = STICKERS.length;
+    stickerGrid.innerHTML = '';
+    STICKERS.forEach(s => {
+      const el = document.createElement('div');
+      const owned = state.stickers.includes(s.id);
+      el.className = 'sticker' + (owned ? ' owned ' + s.rarity : '');
+      el.innerHTML = `
+        <div class="sticker-emoji">${owned ? s.emoji : '❓'}</div>
+        <div class="sticker-name">${owned ? s.name : '???'}</div>
+      `;
+      stickerGrid.appendChild(el);
+    });
+  }
+
+  function renderDecoGrid(){
+    coinsShownEl.textContent = state.coins;
+    decoGrid.innerHTML = '';
+    DECORATIONS.forEach(d => {
+      const el = document.createElement('div');
+      const owned = state.decorations.includes(d.id);
+      const equipped = state.equippedDeco === d.id;
+      el.className = 'deco' + (owned ? ' owned' : '') + (equipped ? ' equipped' : '');
+      const btnLabel = equipped ? '已布置' : (owned ? '布置' : `${d.cost}🪙`);
+      const btnDisabled = !owned && state.coins < d.cost;
+      el.innerHTML = `
+        <div class="deco-emoji">${d.emoji}</div>
+        <div class="deco-name">${d.name}</div>
+        ${!owned ? `<div class="deco-price">${d.cost}🪙</div>` : ''}
+        <button class="deco-buy" ${btnDisabled ? 'disabled' : ''}>${btnLabel}</button>
+      `;
+      el.querySelector('.deco-buy').addEventListener('click', ()=>{
+        if(!owned){
+          if(state.coins >= d.cost){
+            state.coins -= d.cost;
+            state.decorations.push(d.id);
+            state.equippedDeco = d.id;
+            saveState();
+            renderCoins();
+            renderDecoGrid();
+            renderShopDeco();
+            playSuccess();
+          }
+        } else {
+          state.equippedDeco = equipped ? null : d.id;
+          saveState();
+          renderDecoGrid();
+          renderShopDeco();
+        }
+      });
+      decoGrid.appendChild(el);
+    });
+  }
+
+  function renderTaskDetail(){
+    ensureDailyTasks();
+    taskDetail.innerHTML = '';
+    state.dailyTasks.forEach(t=>{
+      const el = document.createElement('div');
+      el.className = 'task-item' + (t.done>=t.need ? ' done' : '');
+      el.style.marginBottom = '8px';
+      const pct = Math.min(100, (t.done/t.need)*100);
+      el.innerHTML = `
+        <div class="task-emoji">${t.emoji}</div>
+        <div class="task-info">
+          <div class="task-desc">${t.desc}</div>
+          <div class="task-progress">
+            <span>${t.done}/${t.need}</span>
+            <div class="task-bar-fill"><div style="width:${pct}%"></div></div>
+          </div>
+        </div>
+        <div class="task-reward">+${t.reward}🪙</div>
+      `;
+      taskDetail.appendChild(el);
+    });
+  }
+
+  refreshTasksBtn.addEventListener('click', ()=>{
+    if(state.coins < 50) return;
+    state.coins -= 50;
+    state.dailyTasks = generateDailyTasks();
+    saveState();
+    renderCoins();
+    renderTaskDetail();
+    renderTaskBar();
+  });
+
+  // Difficulty
+  function updateDiffUI(){
+    document.querySelectorAll('.diff-opt').forEach(opt=>{
+      opt.classList.toggle('active', opt.dataset.diff === state.difficulty);
+    });
+  }
+  document.querySelectorAll('.diff-opt').forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      state.difficulty = opt.dataset.diff;
+      saveState();
+      updateDiffUI();
+      // 換一位客人套用新難度
+      if(currentCustomer) newCustomer();
+    });
+  });
+
+  renderCoins();
+  renderShopDeco();
+  renderTaskBar();
+
   // ============ 分頁 ============
   const tabCheckout=document.getElementById('tabCheckout');
   const tabTarget=document.getElementById('tabTarget');
@@ -1533,7 +2510,162 @@
       greetings: ['小姐,結帳','麻煩妳~','啊,多少錢啊?'],
       itemRange: [2,4],
     },
+    cat: {
+      type:'🐱 貓貓',
+      avatars:['🐱','😺','😻'],
+      patience: 90,
+      payStyle: 'coins',
+      greetings: ['喵~ 老闆給我這個','喵嗚~ 結帳','喵!我要買零食!','喵喵喵~'],
+      itemRange: [1,3],
+    },
+    alien: {
+      type:'👽 外星人',
+      avatars:['👽','🛸'],
+      patience: 50,
+      payStyle: 'bigbills',
+      greetings: ['地球生物~ 我要付款','嗶嗶波波~','傳送物品到飛船!','我的星球沒有這個'],
+      itemRange: [2,4],
+    },
+    ghost: {
+      type:'👻 小鬼',
+      avatars:['👻','💀'],
+      patience: 70,
+      payStyle: 'small',
+      greetings: ['嗚嗚~ 我要結帳...','看得到我嗎...','冷冷的貨幣~','別怕別怕~'],
+      itemRange: [1,3],
+    },
+    princess: {
+      type:'👸 公主',
+      avatars:['👸','👑'],
+      patience: 80,
+      payStyle: 'bigbills',
+      greetings: ['你好呀,平民~','麻煩幫我打包哦~','啊,這件我要!','城堡需要這些'],
+      itemRange: [3,5],
+    },
+    ninja: {
+      type:'🥷 忍者',
+      avatars:['🥷','⚔️'],
+      patience: 35,
+      payStyle: 'bigbills',
+      greetings: ['……','速速結帳','刀光劍影','請快!'],
+      itemRange: [1,3],
+    },
+    robot: {
+      type:'🤖 機器人',
+      avatars:['🤖','🔩'],
+      patience: 100,
+      payStyle: 'round',
+      greetings: ['BEEP BOOP 結帳','計算中...','人類商品購入請求','系統執行付款'],
+      itemRange: [2,4],
+    },
+    unicorn: {
+      type:'🦄 獨角獸',
+      avatars:['🦄'],
+      patience: 90,
+      payStyle: 'normal',
+      greetings: ['彩虹貨幣付款~','小仙女降臨~','閃亮亮結帳~','啦啦啦~'],
+      itemRange: [2,4],
+    },
+    hero: {
+      type:'🦸 超級英雄',
+      avatars:['🦸','🦹','🦸‍♀️'],
+      patience: 55,
+      payStyle: 'bigbills',
+      greetings: ['拯救世界的休息時間!','嗨~ 一般公民','正義的購物!','世界需要我!快!'],
+      itemRange: [2,4],
+    },
+    chef: {
+      type:'👨‍🍳 廚師',
+      avatars:['👨‍🍳','👩‍🍳'],
+      patience: 75,
+      payStyle: 'normal',
+      greetings: ['要開餐廳囉!','食材食材~','老闆,新鮮的嗎?','要美味的東西~'],
+      itemRange: [4,6],
+    },
   };
+
+  // ============ 貼紙收集 ============
+  const STICKERS = [
+    {id:'cherry',   emoji:'🌸', name:'櫻花',      rarity:'common'},
+    {id:'star',     emoji:'⭐', name:'星星',      rarity:'common'},
+    {id:'cloud',    emoji:'☁️', name:'雲朵',      rarity:'common'},
+    {id:'candy',    emoji:'🍭', name:'棒棒糖',    rarity:'common'},
+    {id:'balloon',  emoji:'🎈', name:'氣球',      rarity:'common'},
+    {id:'cake',     emoji:'🍰', name:'蛋糕',      rarity:'common'},
+    {id:'rainbow',  emoji:'🌈', name:'彩虹',      rarity:'common'},
+    {id:'moon',     emoji:'🌙', name:'月亮',      rarity:'common'},
+    {id:'daisy',    emoji:'🌼', name:'雛菊',      rarity:'common'},
+    {id:'sun',      emoji:'🌻', name:'向日葵',    rarity:'common'},
+    {id:'unicorn',  emoji:'🦄', name:'獨角獸',    rarity:'uncommon'},
+    {id:'dragon',   emoji:'🐉', name:'小龍',      rarity:'uncommon'},
+    {id:'crown',    emoji:'👑', name:'皇冠',      rarity:'uncommon'},
+    {id:'gem',      emoji:'💎', name:'寶石',      rarity:'uncommon'},
+    {id:'party',    emoji:'🎊', name:'派對',      rarity:'uncommon'},
+    {id:'trophy',   emoji:'🏆', name:'獎盃',      rarity:'rare'},
+    {id:'princess', emoji:'👸', name:'公主',      rarity:'rare'},
+    {id:'bday',     emoji:'🎂', name:'生日蛋糕',  rarity:'rare'},
+    {id:'sparkles', emoji:'✨', name:'閃閃亮',    rarity:'rare'},
+    {id:'carousel', emoji:'🎠', name:'旋轉木馬',  rarity:'rare'},
+  ];
+
+  // ============ 商店裝飾 ============
+  const DECORATIONS = [
+    {id:'balloon',  emoji:'🎈', name:'氣球',     cost:30},
+    {id:'ribbon',   emoji:'🎀', name:'蝴蝶結',   cost:50},
+    {id:'blossom',  emoji:'🌸', name:'櫻花樹',   cost:80},
+    {id:'confetti', emoji:'🎊', name:'彩帶',     cost:120},
+    {id:'tree',     emoji:'🎄', name:'聖誕樹',   cost:180},
+    {id:'lantern',  emoji:'🏮', name:'燈籠',     cost:250},
+    {id:'ferris',   emoji:'🎡', name:'摩天輪',   cost:400},
+    {id:'coaster',  emoji:'🎢', name:'雲霄飛車', cost:600},
+    {id:'rainbow',  emoji:'🌈', name:'彩虹',     cost:800},
+    {id:'crown',    emoji:'👑', name:'皇冠招牌', cost:1200},
+  ];
+
+  // ============ 今日任務範本 ============
+  function generateDailyTasks(){
+    const pool = [
+      ()=>{
+        const products = ['🍎','🍌','🥛','🍞','🍫','🍪','🍜','🍿'];
+        const emoji = products[Math.floor(Math.random()*products.length)];
+        const names = {'🍎':'蘋果','🍌':'香蕉','🥛':'鮮乳','🍞':'吐司','🍫':'巧克力','🍪':'餅乾','🍜':'泡麵','🍿':'洋芋片'};
+        const need = 2 + Math.floor(Math.random()*3);
+        return {id:'sell_'+emoji, emoji, desc:`賣出 ${need} 個 ${names[emoji]}`, need, done:0, reward:15, type:'sell', target:emoji};
+      },
+      ()=>{
+        const need = 3 + Math.floor(Math.random()*3);
+        return {id:'served', emoji:'👥', desc:`完成 ${need} 位客人結帳`, need, done:0, reward:20, type:'served'};
+      },
+      ()=>{
+        return {id:'combo3', emoji:'🔥', desc:'達成一次 x3 Combo', need:1, done:0, reward:25, type:'combo', threshold:3};
+      },
+      ()=>{
+        return {id:'tip', emoji:'💰', desc:'收到 1 次小費', need:1, done:0, reward:30, type:'tip'};
+      },
+      ()=>{
+        return {id:'coupon', emoji:'🎫', desc:'使用 1 張折價券', need:1, done:0, reward:20, type:'coupon'};
+      },
+      ()=>{
+        const types = [
+          {avatar:'🐱', name:'貓貓', key:'cat'},
+          {avatar:'👵', name:'老奶奶', key:'granny'},
+          {avatar:'👽', name:'外星人', key:'alien'},
+          {avatar:'👸', name:'公主', key:'princess'},
+        ];
+        const t = types[Math.floor(Math.random()*types.length)];
+        return {id:'serve_'+t.key, emoji:t.avatar, desc:`服務 1 位 ${t.name}`, need:1, done:0, reward:25, type:'serve_type', target:t.key};
+      },
+    ];
+    // 抽 3 個不同的
+    const tasks = [];
+    const shuffled = pool.slice().sort(()=>Math.random()-0.5);
+    for(const gen of shuffled){
+      const t = gen();
+      if(!tasks.find(x=>x.id === t.id)){ tasks.push(t); }
+      if(tasks.length === 3) break;
+    }
+    return tasks;
+  }
 
   // ============ 隨機事件 ============
   const EVENTS = [
@@ -1620,6 +2752,27 @@
     });
   });
 
+  // 排隊區:預生成下 3 位客人的頭像
+  const queueAvatarsEl = document.getElementById('queueAvatars');
+  function renderQueue(){
+    const keys = Object.keys(PERSONALITIES);
+    queueAvatarsEl.innerHTML = '';
+    for(let i=0;i<3;i++){
+      const p = PERSONALITIES[keys[Math.floor(Math.random()*keys.length)]];
+      const avatar = p.avatars[Math.floor(Math.random()*p.avatars.length)];
+      const el = document.createElement('div');
+      el.className = 'queue-avatar';
+      el.textContent = avatar;
+      el.title = p.type;
+      queueAvatarsEl.appendChild(el);
+    }
+    // 尾巴加省略號提示
+    const dot = document.createElement('div');
+    dot.className = 'queue-avatar tag';
+    dot.textContent = '...';
+    queueAvatarsEl.appendChild(dot);
+  }
+
   function newCustomer(){
     // 選個性
     const keys = Object.keys(PERSONALITIES);
@@ -1627,7 +2780,10 @@
     const p = PERSONALITIES[pKey];
     const avatar = p.avatars[Math.floor(Math.random()*p.avatars.length)];
     const greeting = p.greetings[Math.floor(Math.random()*p.greetings.length)];
-    const [min,max] = p.itemRange;
+    let [min,max] = p.itemRange;
+    // 難度調整
+    if(state.difficulty === 'easy'){ min = Math.max(1, min-1); max = Math.max(1, max-2); }
+    else if(state.difficulty === 'hard'){ min += 1; max += 1; }
     const count = min + Math.floor(Math.random()*(max-min+1));
 
     // 抽商品
@@ -1663,14 +2819,16 @@
       finalPatience: null,
     };
 
-    // 更新 UI
-    custAvatar.innerHTML = avatar + `<div class="mood-emoji" id="moodEmoji">😊</div>`;
-    // moodEmoji 重新綁定
-    // 因為 innerHTML 覆寫了,重抓
-    // 但避免 breaking references, 用 querySelector
+    // 更新 UI:含手持商品(客人喜歡的其中一項)
+    const heldItem = items[Math.floor(Math.random()*items.length)];
+    custAvatar.innerHTML = avatar +
+      `<div class="mood-emoji" id="moodEmoji">😊</div>` +
+      `<div class="cust-holding" id="custHolding">${heldItem.emoji}</div>`;
     custAvatar.classList.remove('happy','angry');
     custType.textContent = p.type;
     custRequest.textContent = greeting;
+    // 更新排隊區(下 3 位)
+    renderQueue();
 
     // 事件標籤
     if(event.id === 'none'){
@@ -1832,7 +2990,9 @@
   // ---- Patience ----
   function startPatience(){
     stopPatience();
-    const total = currentCustomer.personalityCfg.patience; // 秒
+    let total = currentCustomer.personalityCfg.patience; // 秒
+    if(state.difficulty === 'easy') total *= 1.5;
+    else if(state.difficulty === 'hard') total *= 0.7;
     const tickMs = 100;
     const decPerTick = 100 / (total * (1000/tickMs));
     patienceInterval = setInterval(()=>{
@@ -1939,6 +3099,14 @@
   finishScanBtn.addEventListener('click',()=>{
     playSuccess();
     renderPile(currentCustomer.paidPieces);
+    // 幼幼模式:顯示提示
+    const easyHint = document.getElementById('easyHint');
+    if(state.difficulty === 'easy' && currentCustomer){
+      easyHint.textContent = `💡 客人給 NT$${fmt(currentCustomer.paid)}`;
+      easyHint.classList.add('show');
+    } else {
+      easyHint.classList.remove('show');
+    }
     setStage(2);
   });
   skipCustomerBtn.addEventListener('click',()=>{
@@ -2056,14 +3224,53 @@
     // 完成一位客人 → 五彩碎片 + 綠光
     flashSuccess();
     fireConfetti();
-    const xp = Math.round(base * mult) + comboBonus;
+    let xp = Math.round(base * mult) + comboBonus;
+    // 難度 XP 加成
+    if(state.difficulty === 'hard') xp *= 2;
+    else if(state.difficulty === 'easy') xp = Math.round(xp * 0.7);
     state.totalServed += 1;
     if(currentCustomer.event.id === 'tip' && mode === 'tip') state.tipReceived += 1;
     if(currentCustomer.event.discount) state.couponsUsed += 1;
+    // 金幣獎勵
+    let coinReward = 5 + Math.floor(patience/20); // 5~10 金幣依耐心
+    if(mode === 'tip'){
+      // 小費 = 找零金額當金幣
+      const tipAmt = currentCustomer.paid - currentCustomer.finalPrice;
+      coinReward += Math.floor(tipAmt/10);
+    }
+    if(state.difficulty === 'hard') coinReward *= 2;
+    addCoins(coinReward);
     saveState();
-    // 找到 customer card 位置給 XP 動畫
+    // 更新任務進度
+    updateTasksAfterServe(currentCustomer, mode, combo);
+    // 貼紙抽卡
+    const newSticker = maybeUnlockSticker();
+    if(newSticker){
+      setTimeout(()=>{
+        overlayQueue.push(()=>{
+          badgeIcon.textContent = newSticker.emoji;
+          badgeDesc.textContent = `解鎖新貼紙【${newSticker.name}】${newSticker.rarity === 'rare' ? '⭐稀有⭐' : newSticker.rarity === 'uncommon' ? '💜特別💜' : ''}`;
+          document.querySelector('#badgeOverlay .title').textContent = '收到貼紙!';
+          badgeOverlay.classList.add('show');
+          playHappy();
+        });
+        processQueue();
+      }, 1500);
+    }
+    // XP 飄字
     const r = document.querySelector('.customer-card').getBoundingClientRect();
     addXP(xp, r.left + r.width/2, r.top + r.height/2);
+    // 金幣飄字
+    setTimeout(()=>{
+      const el = document.createElement('div');
+      el.className = 'xp-float';
+      el.style.background = 'linear-gradient(135deg,#FFE9B0,#FFB86C)';
+      el.textContent = `+${coinReward} 🪙`;
+      el.style.left = (r.left + r.width/2)+'px';
+      el.style.top = (r.top + r.height/2 + 40)+'px';
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), 1500);
+    }, 300);
   }
 
   confirmCountBtn.addEventListener('click',()=>{
