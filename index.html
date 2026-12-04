@@ -187,6 +187,29 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .gn .msg{text-align:left;background:rgb(255 255 255 / .1);border-color:rgb(255 255 255 / .3)}
 .gn .msg b{color:#ffc2d6}
 .gn .go{margin-top:18px;font-size:26px}
+
+.ttov{position:fixed;inset:0;z-index:6;overflow:auto;background:#f6ead6;padding:16px 10px 30px;color:#4a362a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ttb{max-width:760px;margin:0 auto;background:#fdf6ea;border-radius:28px;padding:18px clamp(10px,3vw,26px) 22px;box-shadow:0 6px 0 #ead7b8}
+.tthd{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
+.tthd img{width:clamp(38px,10vw,78px);height:auto}
+.tthd .ch{width:clamp(40px,11vw,84px);flex:none}
+.tthd h2{margin:0;white-space:nowrap;font-size:clamp(24px,6vw,44px);color:#c86f4b;letter-spacing:.04em}
+.tg{display:grid;grid-template-columns:clamp(44px,10vw,76px) repeat(5,minmax(0,1fr));gap:clamp(4px,1vw,8px)}
+.tg>div{border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;min-height:clamp(54px,9vw,72px);padding:4px 1px;font-weight:800;font-size:clamp(14px,2.6vw,22px);line-height:1.25;word-break:keep-all}
+.th0{background:transparent;font-size:15px!important;color:#9e8570}
+.th{background:#e9a77f;color:#fff}
+.th.td{background:#d9613d;box-shadow:0 0 0 3px #ffd23f}
+.tp{background:#cfe3f5;color:#3f5f86;flex-direction:column;gap:0}
+.tp b{font-size:clamp(20px,4vw,28px)}
+.tp small{font-size:clamp(11px,2.2vw,14px);font-weight:600;opacity:.8}
+.tc{background:var(--c);color:#4a362a}
+.tc.no{background:transparent;border:2px dashed #ead7b8}
+.tc.td{outline:3px solid #ffd23f;outline-offset:-3px}
+.tl{grid-column:1/-1;background:#e9a77f!important;color:#fff;min-height:44px!important;font-size:clamp(16px,3.2vw,22px)!important}
+.ttact{display:flex;justify-content:center;gap:12px;margin-top:16px}
+.ttnote{text-align:center;margin:10px 0 0;color:#9e8570;font-size:16px}
+html.ttimg .ttact,html.ttimg .ttnote{display:none!important}html.ttimg .ttov{position:static;padding:24px}html.ttimg body>*:not(#tt){display:none!important}
+@media print{.th.td{background:#e9a77f;box-shadow:none}.tc.td{outline:0}@page{size:A4 portrait;margin:10mm}html.ptt body>*:not(#tt){display:none!important}html.ptt #tt{position:static;padding:0;background:#fff}html.ptt .ttb{box-shadow:none}.ttact,.ttnote{display:none!important}}
 </style>
 </head>
 <body class="zy">
@@ -219,13 +242,14 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
   <h3>學校行事曆</h3>
   <ul class="evs" id="cal"></ul>
   <div class="acts">
+    <button class="go" id="ttBtn">看課表</button>
     <button class="go alt" id="speak">唸給我聽</button>
     <button class="go alt" id="reset">全部重來</button>
     <button class="go alt" id="zyBtn" aria-pressed="true">注音 開</button>
     <button class="go alt" id="snd" aria-pressed="true">音效 開</button>
     <button class="go alt" id="setBtn">爸媽設定</button>
   </div>
-  <p class="note" data-nozy>進度會自動存在這台裝置上，每個上學日重新開始。範例課表是一般小二的安排，請按「爸媽設定」改成孩子的課表，並貼上學校行事曆。</p>
+  <p class="note" data-nozy>進度會自動存在這台裝置上，每個上學日重新開始。課表已經是二年五班的課表，要改的話請按「爸媽設定」，並貼上學校行事曆。</p>
 </div>
 
 <dialog id="dlg" data-nozy>
@@ -281,6 +305,7 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
   </div>
 </dialog>
 <div class="gn" id="gn" hidden></div>
+<div class="ttov" id="tt" hidden></div>
 <div class="toast" id="toast"></div>
 <div class="party" id="party"></div>
 
@@ -290,9 +315,11 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 const WD=['日','一','二','三','四','五','六'];
 const DEF={
   daily:['聯絡簿','鉛筆盒','水壺','餐袋（筷子湯匙）','手帕衛生紙','口罩'],
-  books:{1:['國語課本','國語習作','數學課本','生活課本','英語課本'],2:['國語課本','數學課本','數學習作','本土語課本','生活課本'],3:['國語課本','國語習作','數學課本','英語課本'],4:['國語課本','數學課本','數學習作','生活課本','閱讀書'],5:['國語課本','國語習作','數學課本','生活課本']},
-  extra:{1:['借閱的圖書'],2:['體育服、運動鞋'],3:['直笛'],4:['體育服、運動鞋'],5:['美勞用具','室內拖鞋帶回家洗']},
-  ev:'2027/1/1 元旦 放假'
+  books:{1:['國語課本','國語習作','數學課本','數學習作','生活課本'],2:['國語課本','國語習作','數學課本','數學習作','健康課本','生活課本'],3:['國語課本','國語習作','數學課本','數學習作','生活課本'],4:['國語課本','國語習作','數學課本','數學習作','客語課本','生活課本'],5:['國語課本','國語習作','生活課本']},
+  extra:{1:['體育服、運動鞋'],2:['借閱的圖書（愛閱家）'],3:['體育服、運動鞋'],4:[],5:[]},
+  ev:'2027/1/1 元旦 放假',
+  cls:'二年五班',
+  tt:{1:['體育','國語','數學','生活'],2:['國語','數學','健康','生活家','愛閱家','生活','生活'],3:['生活','體育','國語','數學'],4:['國語','客家語','數學','生活'],5:['關懷家','國語','國語','生活']}
 };
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const split=s=>s.split(/[、,，\n]+/).map(x=>x.trim()).filter(Boolean);
@@ -460,6 +487,18 @@ function say(t){
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.95;u.pitch=1.25;
     if(!voice)voice=speechSynthesis.getVoices().find(v=>/zh[-_]TW/i.test(v.lang))||null;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}
 }
+
+const TTS={'國語':'#ffd3cf','數學':'#cfe4ff','生活':'#d5f0c8','體育':'#ffdcae','健康':'#e3d7ff','客家語':'#fff0a8','生活家':'#c9eee6','愛閱家':'#ffd3ea','關懷家':'#f3dcc4','英語':'#ffe7a8','音樂':'#ffd9b3','美勞':'#e9f5b8'};
+const TIMES=['08:40','09:30','10:30','11:20','13:20','14:10','15:00'];
+function openTT(){
+  const tt=cfg.tt||DEF.tt,tw=document.documentElement.classList.contains('ttimg')?-1:new Date().getDay();
+  const n=Math.max(4,...[1,2,3,4,5].map(w=>(tt[w]||[]).length));
+  const rows=[];for(let r=0;r<n;r++){if(r===4)rows.push('<div class="tl">午餐・午休</div>');rows.push(`<div class="tp"><b data-nozy>${r+1}</b><small data-nozy>${TIMES[r]||''}</small></div>`+[1,2,3,4,5].map(w=>{const x=(tt[w]||[])[r];return x?`<div class="tc${w===tw?' td':''}" style="--c:${TTS[x]||'#f3e7d3'}">${esc(x)}</div>`:`<div class="tc no${w===tw?' td':''}"></div>`}).join(''))}
+  if(n<=4)rows.push('<div class="tl">午餐・放學囉</div>');
+  const rb=STK.find(x=>x.id==='rainbow');
+  $('tt').innerHTML=`<div class="ttb"><div class="tthd"><img src="${rb.src}" alt=""><h2>${esc(cfg.cls||DEF.cls)} 課表</h2>${artA(hero())}</div><div class="tg"><div class="th0">星期</div>${[1,2,3,4,5].map(w=>`<div class="th${w===tw?' td':''}">${WD[w]}</div>`).join('')}${rows.join('')}</div><p class="ttnote">黃色框框是今天</p><div class="ttact"><button class="go alt" type="button" id="ttPrint">印出來</button><button class="go" type="button" id="ttClose">關閉</button></div></div>`;
+  $('tt').hidden=false;
+}
 function goodnight(){
   const g=$('gn');
   g.innerHTML=`<div class="sky">${Array.from({length:36},()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*70}%;animation-delay:${(Math.random()*2.4).toFixed(2)}s"></i>`).join('')}</div><div class="moon"></div><div class="box"><div style="position:relative;width:min(46vw,190px);margin:0 auto">${artA(hero())}<span class="zz" data-nozy>Zzz</span></div><h2>書包放在門口了嗎？</h2><p>明天背起書包就出發！${esc(hero().n)}說：晚安！</p>${cfg.msg?`<div class="msg"><b>爸媽的悄悄話</b><p>${esc(cfg.msg)}</p></div>`:''}<button class="go" type="button" id="gnOk">放好了，晚安！</button></div>`;
@@ -604,6 +643,9 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#bookBtn,#openBook')){openBook();return}
   if(e.target.id==='bookClose'){$('book').close();return}
   if(e.target.id==='openGn'){goodnight();return}
+  if(e.target.id==='ttBtn'){openTT();return}
+  if(e.target.id==='ttClose'){$('tt').hidden=true;return}
+  if(e.target.id==='ttPrint'){document.documentElement.classList.add('ptt');setTimeout(()=>{window.print();setTimeout(()=>document.documentElement.classList.remove('ptt'),500)},300);return}
   if(e.target.id==='gnOk'){$('gn').hidden=true;say('晚安，明天見！');return}
   const pk=e.target.closest('.pk');if(pk){heroId=pk.dataset.hero;save('bag.hero',heroId);showHero();render();$('pick').close();sfx('level');toast(`${hero().n} 陪你去冒險！`);return}
   if(e.target.id==='pickClose'){$('pick').close();return}
@@ -621,7 +663,7 @@ document.addEventListener('click',e=>{
   if(on){const it=L.flatMap(l=>l.items).find(x=>x.id===id);if(it)say(/^h\d+$/.test(id)?`${it.t}，完成！`:`${it.t}，放好了！`)}
   after(pc);
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gn').hidden)$('gn').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('gn').hidden=true;$('tt').hidden=true}});
 document.addEventListener('submit',e=>{
   if(e.target.id!=='hwForm')return;
   e.preventDefault();const v=$('hwIn').value.trim();if(!v)return;
@@ -665,7 +707,7 @@ $('setForm').addEventListener('submit',()=>{
 });
 new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 showHero();render();zyShow();zyLater();
-if(!heroId)openPick();
+if(location.hash==='#ttimg'){document.documentElement.classList.add('ttimg');openTT()}else if(location.hash==='#tt')openTT();else if(!heroId)openPick();
 }
 </script>
 </body>
