@@ -641,21 +641,21 @@ document.addEventListener('click',e=>{
   const nd=e.target.closest('.node');
   if(e.target.closest('#pickBtn')){openPick();return}
   if(e.target.closest('#bookBtn,#openBook')){openBook();return}
-  if(e.target.id==='bookClose'){$('book').close();return}
-  if(e.target.id==='openGn'){goodnight();return}
-  if(e.target.id==='ttBtn'){openTT();return}
-  if(e.target.id==='ttClose'){$('tt').hidden=true;return}
-  if(e.target.id==='ttPrint'){document.documentElement.classList.add('ptt');setTimeout(()=>{window.print();setTimeout(()=>document.documentElement.classList.remove('ptt'),500)},300);return}
-  if(e.target.id==='gnOk'){$('gn').hidden=true;say('晚安，明天見！');return}
+  if(e.target.closest('#bookClose')){$('book').close();return}
+  if(e.target.closest('#openGn')){goodnight();return}
+  if(e.target.closest('#ttBtn')){openTT();return}
+  if(e.target.closest('#ttClose')){$('tt').hidden=true;return}
+  if(e.target.closest('#ttPrint')){document.documentElement.classList.add('ptt');setTimeout(()=>{window.print();setTimeout(()=>document.documentElement.classList.remove('ptt'),500)},300);return}
+  if(e.target.closest('#gnOk')){$('gn').hidden=true;say('晚安，明天見！');return}
   const pk=e.target.closest('.pk');if(pk){heroId=pk.dataset.hero;save('bag.hero',heroId);showHero();render();$('pick').close();sfx('level');toast(`${hero().n} 陪你去冒險！`);return}
-  if(e.target.id==='pickClose'){$('pick').close();return}
+  if(e.target.closest('#pickClose')){$('pick').close();return}
   const ch=e.target.closest('.chip');if(ch){st.hw.push({t:ch.dataset.chip,d:false});st.noHw=false;saveSt();sfx('tick');sel=0;render();return}
   if(e.target.closest('#zyBtn')){zyOn=!zyOn;save('bag.zy',zyOn);zyShow();return}
   if(e.target.closest('#snd')){snd=!snd;save('bag.snd',snd);weekStars();if(snd)sfx('tick');return}
   if(nd){const i=+nd.dataset.lv;if(i<=cur){sel=i;render()}else toast('先完成前面的關卡喔');return}
   const del=e.target.closest('[data-del]');
   if(del){st.hw.splice(+del.dataset.del,1);saveSt();after(cur);return}
-  if(e.target.id==='noHw'){st.noHw=!st.noHw;saveSt();after(cur);return}
+  if(e.target.closest('#noHw')){st.noHw=!st.noHw;saveSt();after(cur);return}
   const b=e.target.closest('.q');if(!b)return;
   const id=b.dataset.id,pc=cur;
   let on;if(/^h\d+$/.test(id)){const h=st.hw[+id.slice(1)];on=h.d=!h.d}else on=st.c[id]=!st.c[id];
