@@ -719,7 +719,8 @@ $('setForm').addEventListener('submit',()=>{
 });
 new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 let syncing=false,syncT=null,syncAgain=false,syncPend=false;
-const SY={url:()=>localStorage.getItem('sync.url')||'',key:()=>localStorage.getItem('sync.key')||''};
+const SYNC_DEF='https://script.google.com/macros/s/AKfycbwzLEk5oStsPG4Ux4FCGM9v3LiK-18BY8XorPSJ3I4dsPrprxZ77S6m57TKKRxZox3chQ/exec';
+const SY={url:()=>localStorage.getItem('sync.url')||(localStorage.getItem('sync.off')?'':SYNC_DEF),key:()=>localStorage.getItem('sync.key')||''};
 window.syncSoon=()=>{if(!SY.url())return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),1500)};
 function syncLabel(){
   const m=$('syncMsg');if(!m)return;
@@ -764,16 +765,17 @@ async function syncNow(full){
 $('syncOn').onclick=async()=>{
   const u=$('s-surl').value.trim();
   if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)){$('syncMsg').textContent='網址不對，要是 https://script.google.com/macros/s/… 開頭、/exec 結尾。';$('syncMsg').classList.remove('sync-ok');return}
-  localStorage.setItem('sync.url',u);
+  localStorage.setItem('sync.url',u);localStorage.removeItem('sync.off');
   $('syncMsg').textContent='連線中…';$('syncMsg').classList.remove('sync-ok');
   const ok=await syncNow(true);
   if(ok){$('dlg').close();applyRemote();toast('雲端同步好了！')}
 };
-$('syncOff').onclick=()=>{['sync.url','sync.key','sync.last','sync.err'].forEach(k=>localStorage.removeItem(k));$('s-surl').value='';syncLabel()};
+$('syncOff').onclick=()=>{['sync.url','sync.key','sync.last','sync.err'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('sync.off','1');$('s-surl').value='';syncLabel()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
 setInterval(()=>{if(!document.hidden)syncNow()},60000);
 {const h=location.hash.match(/^#sync=([\w-]{20,})$/);if(h){localStorage.setItem('sync.url','https://script.google.com/macros/s/'+h[1]+'/exec');localStorage.removeItem('sync.err');history.replaceState(null,'',location.pathname+location.search);setTimeout(async()=>{if(await syncNow(true))toast('雲端同步連線好了！');else toast('雲端連不上，請檢查網路')},300)}}
-showHero();render();zyShow();zyLater();syncNow();
+showHero();render();zyShow();zyLater();
+if(!localStorage.getItem('sync.inited')&&SY.url())syncNow(true).then(ok=>{if(ok)localStorage.setItem('sync.inited','1')});else syncNow();
 if(location.hash==='#ttimg'){document.documentElement.classList.add('ttimg');openTT()}else if(location.hash==='#tt')openTT();else if(!heroId)openPick();
 }
 </script>
