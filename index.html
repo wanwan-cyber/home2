@@ -208,6 +208,23 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .tc.no{background:transparent;border:2px dashed #ead7b8}
 .tc.td{outline:3px solid #ffd23f;outline-offset:-3px}
 .tl{grid-column:1/-1;background:#e9a77f!important;color:#fff;min-height:44px!important;font-size:clamp(16px,3.2vw,22px)!important}
+.lgnav{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 14px}
+.lgnav b{font-size:clamp(17px,3.4vw,22px);min-width:9em;text-align:center}
+.lgnav button{min-width:auto;padding:8px 14px}
+.lgd{background:#fff;border-radius:20px;padding:12px 14px;margin:0 0 12px;box-shadow:0 3px 0 #ead7b8}
+.lgd h3{margin:0 0 8px;font-size:clamp(18px,3.6vw,22px);color:#c86f4b;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lgd h3 .stx{color:#e0a000}
+.lgd h3 .bad{font-size:14px;color:#fff;background:#e8483b;border-radius:99px;padding:2px 10px}
+.lgd h3 .gd{font-size:14px;color:#fff;background:#17a05a;border-radius:99px;padding:2px 10px}
+.lgr{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.lgr>span:first-child{flex:none;font-weight:800;color:#9e8570;min-width:4.5em;padding-top:4px}
+.lgc{display:flex;flex-wrap:wrap;gap:6px}
+.lgc i{font-style:normal;border-radius:99px;padding:3px 10px;font-weight:700;font-size:16px;background:#d5f0c8;color:#2f6b25}
+.lgc i.no{background:#fff;color:#c0392b;border:2px dashed #f0a49a}
+.lgc i.na{background:#eee;color:#888}
+.lgd.empty{color:#9e8570;text-align:center;font-weight:700}
+.lgd.off{background:#fff5d6;text-align:center;font-weight:700;color:#9a6a00}
+.lghint{text-align:center;color:#9e8570;margin:0 0 12px}
 .ttact{display:flex;justify-content:center;gap:12px;margin-top:16px}
 .ttnote{text-align:center;margin:10px 0 0;color:#9e8570;font-size:16px}
 html.ttimg .ttact,html.ttimg .ttnote{display:none!important}html.ttimg .ttov{position:static;padding:24px}html.ttimg body>*:not(#tt){display:none!important}
@@ -245,6 +262,7 @@ html.ttimg .ttact,html.ttimg .ttnote{display:none!important}html.ttimg .ttov{pos
   <ul class="evs" id="cal"></ul>
   <div class="acts">
     <button class="go" id="ttBtn">看課表</button>
+    <button class="go" id="logBtn">這週紀錄</button>
     <button class="go alt" id="speak">唸給我聽</button>
     <button class="go alt" id="reset">全部重來</button>
     <button class="go alt" id="zyBtn" aria-pressed="true">注音 開</button>
@@ -315,6 +333,7 @@ html.ttimg .ttact,html.ttimg .ttnote{display:none!important}html.ttimg .ttov{pos
 </dialog>
 <div class="gn" id="gn" hidden></div>
 <div class="ttov" id="tt" hidden></div>
+<div class="ttov" id="log" hidden></div>
 <div class="toast" id="toast"></div>
 <div class="party" id="party"></div>
 
@@ -511,6 +530,38 @@ function openTT(){
   $('tt').innerHTML=`<div class="ttb"><div class="tthd"><img src="${rb.src}" alt=""><h2>${esc(cfg.cls||DEF.cls)} 課表</h2>${artA(hero())}</div><div class="tg"><div class="th0">星期</div>${[1,2,3,4,5].map(w=>`<div class="th${w===tw?' td':''}">${WD[w]}</div>`).join('')}${rows.join('')}</div><p class="ttnote">黃色框框是今天</p><div class="ttact"><button class="go alt" type="button" id="ttPrint">印出來</button><button class="go" type="button" id="ttClose">關閉</button></div></div>`;
   $('tt').hidden=false;
 }
+let logW=null;
+function dayItems(d){
+  const w=d.getDay(),c=cfg,ev=evOn(key(d)),mk=(p,arr)=>(arr||[]).map((t,i)=>({id:p+i+t,t}));
+  return {bk:mk('b',c.books[w]),dy:mk('d',c.daily),ex:[...mk('x',c.extra[w]),...ev.flatMap((e,j)=>mk('e'+j+'-',e.items))]};
+}
+function openLog(){
+  if(!logW)logW=monday();
+  const today=key(new Date()),days=[];
+  for(let i=0;i<5;i++){const x=new Date(logW);x.setDate(logW.getDate()+i);days.push(x)}
+  const f=d=>`${d.getMonth()+1}/${d.getDate()}`;
+  const chips=(arr,on)=>arr.length?`<span class="lgc">${arr.map(it=>`<i class="${on(it)?'':'no'}">${on(it)?'✓':'✗'} ${esc(it.t)}</i>`).join('')}</span>`:'<span class="lgc"><i class="na">沒有</i></span>';
+  const cards=days.map(d=>{
+    const k=key(d),off=evOn(k).find(e=>e.off),raw=localStorage.getItem('bag.day.'+k),s=load('bag.day.'+k,null);
+    const hd=`${d.getMonth()+1} 月 ${d.getDate()} 日 星期${WD[d.getDay()]}${k===today?'（今天）':''}的書包`;
+    if(off)return `<div class="lgd off">${hd}　放假：${esc(off.t)}</div>`;
+    if(!raw||!s)return `<div class="lgd empty">${hd}　還沒有紀錄</div>`;
+    const it=dayItems(d),c=s.c||{},hw=s.hw||[];
+    if(!hw.length&&!s.noHw&&!Object.values(c).some(Boolean))return `<div class="lgd empty">${hd}　還沒有紀錄</div>`;
+    const all=[...it.bk,...it.dy,...it.ex],miss=all.filter(x=>!c[x.id]).length+hw.filter(h=>!h.d).length;
+    const hwRow=hw.length?`<span class="lgc">${hw.map(h=>`<i class="${h.d?'':'no'}">${h.d?'✓':'✗'} ${esc(h.t)}</i>`).join('')}</span>`:`<span class="lgc"><i class="na">${s.noHw?'沒有作業':'沒有寫下來'}</i></span>`;
+    return `<div class="lgd"><h3>${hd}${s.star?'<span class="stx">★ 過關</span>':''}${miss?`<span class="bad">${miss} 項沒打勾</span>`:'<span class="gd">全部完成</span>'}</h3>
+<div class="lgr"><span>作業</span>${hwRow}</div>
+<div class="lgr"><span>課本</span>${chips(it.bk,x=>c[x.id])}</div>
+<div class="lgr"><span>每日裝備</span>${chips(it.dy,x=>c[x.id])}</div>
+${it.ex.length?`<div class="lgr"><span>特別寶物</span>${chips(it.ex,x=>c[x.id])}</div>`:''}</div>`;
+  }).join('');
+  $('log').innerHTML=`<div class="ttb"><div class="tthd"><h2>這週紀錄</h2>${artA(hero())}</div>
+<div class="lgnav"><button class="go alt" type="button" id="lgPrev">‹ 上一週</button><b>${f(days[0])} ～ ${f(days[4])}</b><button class="go alt" type="button" id="lgNext">下一週 ›</button></div>
+<p class="lghint">綠色 ✓ 是有帶、有做；紅色 ✗ 是沒打勾</p>${cards}
+<div class="ttact"><button class="go" type="button" id="lgClose">關閉</button></div></div>`;
+  $('log').hidden=false;
+}
 function goodnight(){
   const g=$('gn');
   g.innerHTML=`<div class="sky">${Array.from({length:36},()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*70}%;animation-delay:${(Math.random()*2.4).toFixed(2)}s"></i>`).join('')}</div><div class="moon"></div><div class="box"><div style="position:relative;width:min(46vw,190px);margin:0 auto">${artA(hero())}<span class="zz" data-nozy>Zzz</span></div><h2>書包放在門口了嗎？</h2><p>明天背起書包就出發！${esc(hero().n)}說：晚安！</p>${cfg.msg?`<div class="msg"><b>爸媽的悄悄話</b><p>${esc(cfg.msg)}</p></div>`:''}<button class="go" type="button" id="gnOk">放好了，晚安！</button></div>`;
@@ -657,6 +708,10 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#openGn')){goodnight();return}
   if(e.target.closest('#ttBtn')){openTT();return}
   if(e.target.closest('#ttClose')){$('tt').hidden=true;return}
+  if(e.target.closest('#logBtn')){logW=null;openLog();$('log').scrollTop=0;return}
+  if(e.target.closest('#lgClose')){$('log').hidden=true;return}
+  if(e.target.closest('#lgPrev')){logW.setDate(logW.getDate()-7);openLog();return}
+  if(e.target.closest('#lgNext')){logW.setDate(logW.getDate()+7);openLog();return}
   if(e.target.closest('#ttPrint')){document.documentElement.classList.add('ptt');setTimeout(()=>{window.print();setTimeout(()=>document.documentElement.classList.remove('ptt'),500)},300);return}
   if(e.target.closest('#gnOk')){$('gn').hidden=true;say('晚安，明天見！');return}
   const pk=e.target.closest('.pk');if(pk){heroId=pk.dataset.hero;save('bag.hero',heroId);showHero();render();$('pick').close();sfx('level');toast(`${hero().n} 陪你去冒險！`);return}
