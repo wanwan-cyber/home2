@@ -138,6 +138,8 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .dlg{padding:22px}
 .dlg h2{margin:0 0 6px;font-size:31px}
 .dlg label{display:block;font-weight:600;margin:14px 0 4px}
+.dlg input.in{width:100%;min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:18px}
+.sync-ok{color:var(--green)!important}
 .dlg textarea{width:100%;min-height:64px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:19px;resize:vertical}
 .dlg .acts{justify-content:flex-end;position:sticky;bottom:0;background:var(--card);padding-top:12px}
 .party{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}
@@ -272,6 +274,13 @@ html.ttimg .ttact,html.ttimg .ttnote{display:none!important}html.ttimg .ttov{pos
       <div class="acts" style="position:static;justify-content:flex-start;padding:0"><button class="go alt" type="button" id="useCode">套用設定碼</button></div>
       <p class="err" id="codeMsg"></p>
     </details>
+    <details class="bk" id="syncBox"><summary>雲端同步（手機、平板自動同步）</summary>
+      <p class="note" style="margin-top:0">在 Google 開好雲端後，把「網址」貼在這裡，按「連線並同步」。每一台要同步的裝置都要設定一次。</p>
+      <label for="s-surl">雲端網址</label>
+      <input class="in" id="s-surl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+      <div class="acts" style="position:static;justify-content:flex-start;padding:0"><button class="go alt" type="button" id="syncOn">連線並同步</button><button class="go alt" type="button" id="syncOff">停止同步</button></div>
+      <p class="err" id="syncMsg"></p>
+    </details>
     <div class="acts">
       <button class="go alt" type="button" id="setCancel">取消</button>
       <button class="go alt" type="button" id="setDefault">還原範例</button>
@@ -341,7 +350,10 @@ function parseEv(txt){
   return out.sort((x,y)=>x.d-y.d);
 }
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const SYNC_LOCAL=new Set(['bag.snd','bag.zy','bag.mode']);
+const LSJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+function touch(k){if(!k.startsWith('bag.')||SYNC_LOCAL.has(k))return;try{const m=LSJ('sync.meta',{});m[k]=Date.now();localStorage.setItem('sync.meta',JSON.stringify(m));const d=LSJ('sync.dirty',{});d[k]=1;localStorage.setItem('sync.dirty',JSON.stringify(d))}catch(e){}if(window.syncSoon)window.syncSoon()}
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));touch(k)}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 let cfg=load('bag.cfg',null)||JSON.parse(JSON.stringify(DEF));
@@ -683,7 +695,7 @@ function fillForm(c){
   $('s-daily').value=c.daily.join('、');$('s-ev').value=c.ev||'';$('s-msg').value=c.msg||'';
   $('s-days').innerHTML=[1,2,3,4,5].map(w=>`<label for="s-b${w}">星期${WD[w]}：課本和簿子</label><textarea id="s-b${w}">${esc((c.books[w]||[]).join('、'))}</textarea><label for="s-x${w}">星期${WD[w]}：特別要帶</label><textarea id="s-x${w}" placeholder="例如：體育服、直笛">${esc((c.extra[w]||[]).join('、'))}</textarea>`).join('');
 }
-$('setBtn').onclick=()=>ask('爸媽專用','請爸媽算出答案才能打開設定。',true,()=>{fillForm(cfg);$('codeMsg').textContent='';$('s-code').value='';try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}});
+$('setBtn').onclick=()=>ask('爸媽專用','請爸媽算出答案才能打開設定。',true,()=>{fillForm(cfg);$('s-surl').value=SY.url();syncLabel();$('codeMsg').textContent='';$('s-code').value='';try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}});
 $('askNo').onclick=()=>$('ask').close();
 $('askForm').addEventListener('submit',e=>{
   e.preventDefault();
@@ -702,11 +714,66 @@ $('setForm').addEventListener('submit',()=>{
   cfg={daily:split($('s-daily').value),books:{},extra:{},ev:$('s-ev').value,msg:$('s-msg').value.trim()};
   for(const w of [1,2,3,4,5]){cfg.books[w]=split($(`s-b${w}`).value);cfg.extra[w]=split($(`s-x${w}`).value)}
   save('bag.cfg',cfg);
-  if(pendData){const d=pendData;pendData=null;try{for(const k in d)if(k.startsWith('bag.')&&k!=='bag.cfg'&&typeof d[k]==='string')localStorage.setItem(k,d[k])}catch(e){}location.reload();return}
+  if(pendData){const d=pendData;pendData=null;try{for(const k in d)if(k.startsWith('bag.')&&k!=='bag.cfg'&&typeof d[k]==='string'){localStorage.setItem(k,d[k]);touch(k)}}catch(e){}location.reload();return}
   sel=null;render();
 });
 new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-showHero();render();zyShow();zyLater();
+let syncing=false,syncT=null,syncAgain=false,syncPend=false;
+const SY={url:()=>localStorage.getItem('sync.url')||'',key:()=>localStorage.getItem('sync.key')||''};
+window.syncSoon=()=>{if(!SY.url())return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),1500)};
+function syncLabel(){
+  const m=$('syncMsg');if(!m)return;
+  if(!SY.url()){m.textContent='還沒有連線雲端。';m.classList.remove('sync-ok');return}
+  const t=+localStorage.getItem('sync.last')||0,e=localStorage.getItem('sync.err')||'';
+  if(e){m.textContent=e;m.classList.remove('sync-ok');return}
+  m.textContent=t?`已連線，最後同步：${new Date(t).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}`:'已連線';m.classList.add('sync-ok');
+}
+function applyRemote(){
+  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)||$('dlg').open){syncPend=true;return}
+  syncPend=false;
+  cfg=load('bag.cfg',null)||JSON.parse(JSON.stringify(DEF));if(cfg.ev==null)cfg.ev=DEF.ev;
+  heroId=load('bag.hero',heroId);showHero();render();if(!$('tt').hidden)openTT();
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(syncPend)applyRemote()},300));
+async function syncNow(full){
+  if(!SY.url())return null;
+  if(syncing){syncAgain=true;return null}
+  syncing=true;
+  try{
+    const m=LSJ('sync.meta',{}),items={};
+    const keys=full?Object.keys(localStorage).filter(k=>k.startsWith('bag.')&&!SYNC_LOCAL.has(k)):Object.keys(LSJ('sync.dirty',{}));
+    for(const k of keys){const v=localStorage.getItem(k);if(v!=null)items[k]={v,t:m[k]||0}}
+    const r=await fetch(SY.url(),{method:'POST',body:JSON.stringify({key:SY.key(),items})});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.err==='key'?'密碼不對，請檢查兩邊的密碼是不是一樣。':j.err==='nopass'?'雲端還沒設定密碼，請在 Google 程式第一行改好密碼，再重新部署。':'雲端有問題，等一下再試。');
+    const d2=LSJ('sync.dirty',{}),m2=LSJ('sync.meta',{});
+    for(const k in items)if((m2[k]||0)===items[k].t)delete d2[k];
+    let changed=false;
+    for(const k in j.data){
+      if(!k.startsWith('bag.')||SYNC_LOCAL.has(k))continue;
+      const e=j.data[k],lt=m2[k];
+      if(lt===undefined||lt<e.t){if(localStorage.getItem(k)!==e.v){localStorage.setItem(k,e.v);changed=true}m2[k]=e.t;delete d2[k]}
+    }
+    localStorage.setItem('sync.meta',JSON.stringify(m2));localStorage.setItem('sync.dirty',JSON.stringify(d2));
+    localStorage.setItem('sync.last',Date.now());localStorage.removeItem('sync.err');
+    if(changed)applyRemote();
+    return true;
+  }catch(e){localStorage.setItem('sync.err',/fetch|network|JSON|Unexpected/i.test(e.message)?'連不上雲端，請檢查網址或網路。':e.message);return false}
+  finally{syncing=false;syncLabel();if(syncAgain){syncAgain=false;window.syncSoon()}}
+}
+$('syncOn').onclick=async()=>{
+  const u=$('s-surl').value.trim();
+  if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)){$('syncMsg').textContent='網址不對，要是 https://script.google.com/macros/s/… 開頭、/exec 結尾。';$('syncMsg').classList.remove('sync-ok');return}
+  localStorage.setItem('sync.url',u);
+  $('syncMsg').textContent='連線中…';$('syncMsg').classList.remove('sync-ok');
+  const ok=await syncNow(true);
+  if(ok){$('dlg').close();applyRemote();toast('雲端同步好了！')}
+};
+$('syncOff').onclick=()=>{['sync.url','sync.key','sync.last','sync.err'].forEach(k=>localStorage.removeItem(k));$('s-surl').value='';syncLabel()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+setInterval(()=>{if(!document.hidden)syncNow()},60000);
+{const h=location.hash.match(/^#sync=([\w-]{20,})$/);if(h){localStorage.setItem('sync.url','https://script.google.com/macros/s/'+h[1]+'/exec');localStorage.removeItem('sync.err');history.replaceState(null,'',location.pathname+location.search);setTimeout(async()=>{if(await syncNow(true))toast('雲端同步連線好了！');else toast('雲端連不上，請檢查網路')},300)}}
+showHero();render();zyShow();zyLater();syncNow();
 if(location.hash==='#ttimg'){document.documentElement.classList.add('ttimg');openTT()}else if(location.hash==='#tt')openTT();else if(!heroId)openPick();
 }
 </script>
