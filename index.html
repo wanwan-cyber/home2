@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -103,6 +103,13 @@ details.bk summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;a
 .q .tag{margin-left:auto;font-size:16px;font-weight:600;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red2);white-space:nowrap}
 :root[data-theme=dark] .q .tag{color:#ff8a7f}
 .hwrow{display:flex;gap:8px}
+.qs.hwl{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.hwrow .q{flex:1;min-width:0}
+.hwrow .del{width:44px}
+.ed{font-size:24px}
+.hwedit{flex:1;display:flex;gap:8px;flex-wrap:wrap}
+.hwedit input{flex:1 1 200px;min-height:54px;padding:0 14px;border-radius:16px;border:3px solid #2f7de1;background:var(--bg);font-size:22px;min-width:0}
+.hwedit .go{min-width:auto;padding:0 18px}
 .del{flex:none;width:48px;border-radius:16px;border:3px solid var(--line);background:var(--card);cursor:pointer;font-size:29px;color:var(--soft)}
 .add{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .add input{flex:1 1 220px;min-height:54px;padding:0 14px;border-radius:16px;border:3px solid var(--line);background:var(--bg);font-size:22px}
@@ -575,7 +582,7 @@ function openPick(){
   try{$('pick').showModal()}catch(e){$('pick').setAttribute('open','')}
 }
 
-let EV=[],T,K,st,L=[],cur=0,sel=null,OFF=null;
+let EV=[],T,K,st,L=[],cur=0,sel=null,OFF=null,editI=null;
 const evOn=k=>EV.filter(e=>e.k===k);
 const saveSt=()=>save('bag.day.'+K,st);
 
@@ -612,6 +619,7 @@ const SVG={
 };
 function render(){
   EV=parseEv(cfg.ev);T=target();K=key(T);
+  if(K!==render.k){editI=null;render.k=K}
   st=load('bag.day.'+K,{c:{},hw:[]});
   build();
   cur=L.findIndex((l,i)=>!clear(l,i));if(cur<0)cur=L.length-1;
@@ -641,7 +649,7 @@ function stage(){
   const pct=l.id==='hw'&&!n?(st.noHw?100:0):n?d/n*100:100;
   let body;
   if(l.id==='hw'){
-    body=(n?`<ul class="qs">${l.items.map(it=>`<li class="hwrow">${q(it)}<button class="del" data-del="${it.id.slice(1)}" aria-label="刪除 ${esc(it.t)}">×</button></li>`).join('')}</ul>`:`<p class="empty">${st.noHw?'今天沒有作業，太幸運了！':'看聯絡簿，把作業一項一項加進來。'}</p>`)+
+    body=(n?`<ul class="qs hwl">${l.items.map(it=>`<li class="hwrow">${editI===+it.id.slice(1)?`<form class="hwedit" id="hwEdit"><input id="hwEdIn" value="${esc(it.t)}" autocomplete="off" aria-label="修改作業"><button class="go" type="submit">存好</button><button class="go alt" type="button" id="hwEdNo">取消</button></form>`:`${q(it)}<button class="del ed" data-edit="${it.id.slice(1)}" aria-label="修改 ${esc(it.t)}">✎</button><button class="del" data-del="${it.id.slice(1)}" aria-label="刪除 ${esc(it.t)}">×</button>`}</li>`).join('')}</ul>`:`<p class="empty">${st.noHw?'今天沒有作業，太幸運了！':'看聯絡簿，把作業一項一項加進來。'}</p>`)+
       `<form class="add" id="hwForm"><input id="hwIn" placeholder="例如：數學習作 p.24" autocomplete="off" aria-label="新增作業"><button class="go" type="submit">加入作業</button>${n?'':`<button class="go alt" type="button" id="noHw">${st.noHw?'我有作業':'今天沒有作業'}</button>`}</form><div class="chips" aria-label="常見作業，點一下就加入">${CHIPS.filter(c=>!st.hw.some(h=>h.t===c)).map(c=>`<button class="chip" data-chip="${esc(c)}">＋ ${esc(c)}</button>`).join('')}</div>`;
   }else body=n?`<ul class="qs">${l.items.map(it=>`<li>${q(it)}</li>`).join('')}</ul>`:'<p class="empty">這一關今天沒有東西要帶，直接過關！可以到「爸媽設定」加上。</p>';
   s.innerHTML=`<div class="sh"><span class="lv">第 ${i+1} 關</span><h2>${l.n}</h2><div class="bar"><i style="width:${pct}%"></i></div><span class="cnt">${l.id==='hw'&&!n?(st.noHw?'過關':'0 項'):d+' / '+n}</span><p class="goal">${l.goal}</p></div>${body}`;
@@ -720,8 +728,12 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#zyBtn')){zyOn=!zyOn;save('bag.zy',zyOn);zyShow();return}
   if(e.target.closest('#snd')){snd=!snd;save('bag.snd',snd);weekStars();if(snd)sfx('tick');return}
   if(nd){const i=+nd.dataset.lv;if(i<=cur){sel=i;render()}else toast('先完成前面的關卡喔');return}
+  const ed=e.target.closest('[data-edit]');
+  if(ed){editI=+ed.dataset.edit;render();const i=$('hwEdIn');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}return}
+  if(e.target.closest('#hwEdNo')){editI=null;render();return}
+  if(e.target.closest('#hwEdit'))return;
   const del=e.target.closest('[data-del]');
-  if(del){st.hw.splice(+del.dataset.del,1);saveSt();after(cur);return}
+  if(del){editI=null;st.hw.splice(+del.dataset.del,1);saveSt();after(cur);return}
   if(e.target.closest('#noHw')){st.noHw=!st.noHw;saveSt();after(cur);return}
   const b=e.target.closest('.q');if(!b)return;
   const id=b.dataset.id,pc=cur;
@@ -730,8 +742,9 @@ document.addEventListener('click',e=>{
   if(on){const it=L.flatMap(l=>l.items).find(x=>x.id===id);if(it)say(/^h\d+$/.test(id)?`${it.t}，完成！`:`${it.t}，放好了！`)}
   after(pc);
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('gn').hidden=true;$('tt').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('gn').hidden=true;$('tt').hidden=true;if(editI!=null){editI=null;render()}}});
 document.addEventListener('submit',e=>{
+  if(e.target.id==='hwEdit'){e.preventDefault();const v=$('hwEdIn').value.trim(),h=st.hw[editI];editI=null;if(v&&h&&v!==h.t){h.t=v;saveSt();toast('改好了！')}render();return}
   if(e.target.id!=='hwForm')return;
   e.preventDefault();const v=$('hwIn').value.trim();if(!v)return;
   st.hw.push({t:v,d:false});st.noHw=false;saveSt();sel=0;render();$('hwIn').focus();
