@@ -573,9 +573,9 @@ function openTT(){
   $('tt').hidden=false;
 }
 let logW=null;
-function dayItems(d){
+function dayItems(d,s){
   const w=d.getDay(),c=cfg,ev=evOn(key(d)),mk=(p,arr)=>(arr||[]).map((t,i)=>({id:p+i+t,t}));
-  return {bk:mk('b',c.books[w]),dy:mk('d',c.daily),ex:[...mk('x',c.extra[w]),...ev.flatMap((e,j)=>mk('e'+j+'-',e.items))]};
+  return {bk:mk('b',s&&s.bk||c.books[w]),dy:mk('d',c.daily),ex:[...mk('x',c.extra[w]),...ev.flatMap((e,j)=>mk('e'+j+'-',e.items))]};
 }
 function openLog(){
   if(!logW)logW=monday();
@@ -588,7 +588,7 @@ function openLog(){
     const hd=`${d.getMonth()+1} 月 ${d.getDate()} 日 星期${WD[d.getDay()]}${k===today?'（今天）':''}的書包`;
     if(off)return `<div class="lgd off">${hd}　放假：${esc(off.t)}</div>`;
     if(!raw||!s)return `<div class="lgd empty">${hd}　還沒有紀錄</div>`;
-    const it=dayItems(d),c=s.c||{},hw=s.hw||[];
+    const it=dayItems(d,s),c=s.c||{},hw=s.hw||[];
     if(!hw.length&&!s.noHw&&!Object.values(c).some(Boolean))return `<div class="lgd empty">${hd}　還沒有紀錄</div>`;
     const all=[...it.bk,...it.dy,...it.ex],miss=all.filter(x=>!c[x.id]).length+hw.filter(h=>!h.d).length;
     const hwRow=hw.length?`<span class="lgc">${hw.map(h=>`<i class="${h.d?'':'no'}">${h.d?'✓':'✗'} ${esc(h.t)}</i>`).join('')}</span>`:`<span class="lgc"><i class="na">${s.noHw?'沒有作業':'沒有寫下來'}</i></span>`;
@@ -736,11 +736,19 @@ function build(){
   const ex=[...mk('x',cfg.extra[w]||[],'星期'+WD[w]),...ev.flatMap((e,j)=>mk('e'+j+'-',e.items,e.t))];
   L=[
     {id:'hw',n:'作業島',goal:'照聯絡簿把作業寫完，寫完一樣打勾一樣',items:st.hw.map((h,i)=>({id:'h'+i,t:h.t}))},
-    {id:'bk',n:'課本森林',goal:`星期${WD[w]}的課本和簿子，放進書包就打勾`,items:mk('b',cfg.books[w]||[])},
+    {id:'bk',n:'課本森林',goal:`今天帶回家的課本和簿子，放進書包就打勾。沒帶回來的按 × 拿掉，多的點下面加進來`,items:mk('b',bkList())},
     {id:'dy',n:'每日裝備',goal:'每天都要帶的好幫手',items:mk('d',cfg.daily)}
   ];
   if(ex.length)L.push({id:'ex',n:'特別寶物',goal:'這天要多帶的特別東西',items:ex});
   L.push({id:'end',n:'寶箱',items:[]});
+}
+const bkList=()=>st.bk||cfg.books[T.getDay()]||[];
+const allBooks=()=>[...new Set([...Object.values(cfg.books||{}).flat(),...Object.values(DEF.books).flat()])];
+function setBooks(nl){
+  const old=bkList(),done=new Set(old.filter((t,i)=>st.c['b'+i+t]).map(t=>t));
+  old.forEach((t,i)=>delete st.c['b'+i+t]);
+  nl.forEach((t,i)=>{if(done.has(t))st.c['b'+i+t]=true});
+  st.bk=nl;saveSt();
 }
 const isDone=it=>it.id[0]==='h'&&/^h\d+$/.test(it.id)?!!st.hw[+it.id.slice(1)]?.d:!!st.c[it.id];
 function clear(l,i){
@@ -787,6 +795,10 @@ function stage(){
   if(l.id==='hw'){
     body=(n?`<ul class="qs hwl">${l.items.map(it=>`<li class="hwrow">${editI===+it.id.slice(1)?`<form class="hwedit" id="hwEdit"><input id="hwEdIn" value="${esc(it.t)}" autocomplete="off" aria-label="修改作業"><button class="go" type="submit">存好</button><button class="go alt" type="button" id="hwEdNo">取消</button></form>`:`${q(it)}<button class="del ed" data-edit="${it.id.slice(1)}" aria-label="修改 ${esc(it.t)}">✎</button><button class="del" data-del="${it.id.slice(1)}" aria-label="刪除 ${esc(it.t)}">×</button>`}</li>`).join('')}</ul>`:`<p class="empty">${st.noHw?'今天沒有作業，太幸運了！':'看聯絡簿，把作業一項一項加進來。'}</p>`)+
       `<form class="add" id="hwForm"><input id="hwIn" placeholder="例如：數學習作 p.24" autocomplete="off" aria-label="新增作業"><button class="go" type="submit">加入作業</button>${n?'':`<button class="go alt" type="button" id="noHw">${st.noHw?'我有作業':'今天沒有作業'}</button>`}</form><div class="chips" aria-label="常見作業，點一下就加入">${CHIPS.filter(c=>!st.hw.some(h=>h.t===c)).map(c=>`<button class="chip" data-chip="${esc(c)}">＋ ${esc(c)}</button>`).join('')}</div>`;
+  }else if(l.id==='bk'){
+    const have=bkList(),more=allBooks().filter(t=>!have.includes(t));
+    body=(n?`<ul class="qs hwl">${l.items.map((it,i)=>`<li class="hwrow">${q(it)}<button class="del" data-bkdel="${i}" aria-label="拿掉 ${esc(it.t)}">×</button></li>`).join('')}</ul>`:'<p class="empty">今天沒有帶課本回家，直接過關！有的話點下面加進來。</p>')+
+      `<div class="chips" aria-label="其他課本，點一下就加入">${more.map(t=>`<button class="chip" data-bkadd="${esc(t)}">＋ ${esc(t)}</button>`).join('')}</div><form class="add" id="bkForm"><input id="bkIn" placeholder="其他課本或簿子，例如：生活習作" autocomplete="off" aria-label="新增課本"><button class="go" type="submit">加入</button>${st.bk?'<button class="go alt" type="button" id="bkReset">照課表重來</button>':''}</form>`;
   }else body=n?`<ul class="qs">${l.items.map(it=>`<li>${q(it)}</li>`).join('')}</ul>`:'<p class="empty">這一關今天沒有東西要帶，直接過關！可以到「爸媽設定」加上。</p>';
   s.innerHTML=`<div class="sh"><span class="lv">第 ${i+1} 關</span><h2>${l.n}</h2><div class="bar"><i style="width:${pct}%"></i></div><span class="cnt">${l.id==='hw'&&!n?(st.noHw?'過關':'0 項'):d+' / '+n}</span><p class="goal">${l.goal}</p></div>${body}`;
 }
@@ -862,10 +874,15 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#gnOk')){$('gn').hidden=true;say('晚安，明天見！');return}
   const pk=e.target.closest('.pk');if(pk){heroId=pk.dataset.hero;save('bag.hero',heroId);showHero();render();$('pick').close();sfx('level');toast(`${hero().n} 陪你去冒險！`);return}
   if(e.target.closest('#pickClose')){$('pick').close();return}
-  const ch=e.target.closest('.chip');if(ch){st.hw.push({t:ch.dataset.chip,d:false});st.noHw=false;saveSt();sfx('tick');sel=0;render();return}
+  const ch=e.target.closest('[data-chip]');if(ch){st.hw.push({t:ch.dataset.chip,d:false});st.noHw=false;saveSt();sfx('tick');sel=0;render();return}
   if(e.target.closest('#zyBtn')){zyOn=!zyOn;save('bag.zy',zyOn);zyShow();return}
   if(e.target.closest('#snd')){snd=!snd;save('bag.snd',snd);weekStars();if(snd)sfx('tick');return}
   if(nd){const i=+nd.dataset.lv;if(i<=cur){sel=i;render()}else toast('先完成前面的關卡喔');return}
+  const bd=e.target.closest('[data-bkdel]');
+  if(bd){const nl=bkList().slice();nl.splice(+bd.dataset.bkdel,1);setBooks(nl);sfx('undo');after(cur);return}
+  const ba=e.target.closest('[data-bkadd]');
+  if(ba){setBooks([...bkList(),ba.dataset.bkadd]);sfx('tick');render();return}
+  if(e.target.closest('#bkReset')){const nl=(cfg.books[T.getDay()]||[]).slice();setBooks(nl);delete st.bk;saveSt();render();return}
   const ed=e.target.closest('[data-edit]');
   if(ed){editI=+ed.dataset.edit;render();const i=$('hwEdIn');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}return}
   if(e.target.closest('#hwEdNo')){editI=null;render();return}
@@ -883,6 +900,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('gn').hidden=true;$('tt').hidden=true;$('log').hidden=true;if(!$('mul').hidden){clearTimeout(mulReadT);$('mul').hidden=true}if(editI!=null){editI=null;render()}}});
 document.addEventListener('submit',e=>{
   if(e.target.id==='hwEdit'){e.preventDefault();const v=$('hwEdIn').value.trim(),h=st.hw[editI];editI=null;if(v&&h&&v!==h.t){h.t=v;saveSt();toast('改好了！')}render();return}
+  if(e.target.id==='bkForm'){e.preventDefault();const v=$('bkIn').value.trim();if(!v)return;if(!bkList().includes(v))setBooks([...bkList(),v]);render();$('bkIn').focus();return}
   if(e.target.id!=='hwForm')return;
   e.preventDefault();const v=$('hwIn').value.trim();if(!v)return;
   st.hw.push({t:v,d:false});st.noHw=false;saveSt();sel=0;render();$('hwIn').focus();
