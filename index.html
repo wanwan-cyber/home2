@@ -236,7 +236,7 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .mh{text-align:center;color:#9e8570;margin:0 0 10px;font-weight:700}
 .msec{background:#fff;border-radius:20px;padding:14px;margin:0 0 14px;box-shadow:0 3px 0 #ead7b8}
 .msec h3{margin:0 0 10px;color:#c86f4b;font-size:clamp(19px,3.8vw,24px)}
-.mdan{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mdan{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .mdan button{position:relative;min-height:62px;border-radius:16px;border:3px solid #ead7b8;background:#fdf6ea;font-size:clamp(20px,4vw,26px);font-weight:800;color:#4a362a;cursor:pointer}
 .mdan button{white-space:nowrap;font-size:clamp(16px,3.4vw,22px)}.mdan button b{font-size:clamp(26px,5vw,34px);color:#2f7de1}
 .mdan button[aria-pressed=true]{background:#cfe4ff;border-color:#2f7de1}
@@ -617,14 +617,14 @@ function mulDraw(){
   const d=mulD(),el=$('mul');let body='';
   if(M.v==='home'){
     const weak=mulWeak();
-    body=`<p class="mh">先「背一背」，再「考考看」，一段全對就過關拿貼紙！</p>
-<div class="msec"><h3>背一背：點一段來看</h3><div class="mdan">${[2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-mdan="${n}"><b data-nozy>${n}</b> 的段${d.p[n]?'<span class="ok" data-nozy>★</span>':''}</button>`).join('')}</div></div>
-<div class="msec"><h3>考考看：選要考哪幾段（可以選很多段）</h3><div class="mdan">${[2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-msel="${n}" aria-pressed="${M.sel.has(n)}"><b data-nozy>${n}</b> 的段${d.p[n]?'<span class="ok" data-nozy>★</span>':''}</button>`).join('')}</div>
+    body=`<p class="mh">先「背一背」，再「考考看」，一種乘法全部答對，就過關拿貼紙！</p>
+<div class="msec"><h3>背一背：點一個來看</h3><div class="mdan">${[2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-mdan="${n}"><b data-nozy>${n}</b> 的乘法${d.p[n]?'<span class="ok" data-nozy>★</span>':''}</button>`).join('')}</div></div>
+<div class="msec"><h3>考考看：選要考哪幾個（可以選很多個）</h3><div class="mdan">${[2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-msel="${n}" aria-pressed="${M.sel.has(n)}"><b data-nozy>${n}</b> 的乘法${d.p[n]?'<span class="ok" data-nozy>★</span>':''}</button>`).join('')}</div>
 <div class="mrow"><button class="go alt" type="button" id="mAll">${M.sel.size===8?'全部取消':'全部都選'}</button><button class="go" type="button" id="mGo">開始考 10 題</button></div></div>
 ${weak.length?`<div class="msec"><h3>常錯的題目（${weak.length} 題）</h3><p class="mh" style="text-align:left">${weak.slice(0,12).map(k=>k.replace('x',' × ')).join('、')}</p><div class="mrow"><button class="go" type="button" id="mWeak">練習常錯的題目</button></div></div>`:''}`;
   }else if(M.v==='table'){
     const n=M.dan;
-    body=`<p class="mh">點一題可以聽，黃色是正在唸的</p><div class="msec"><h3>${CN[n]}的段${d.p[n]?' <span data-nozy style="color:#e0a000">★ 過關了</span>':''}</h3><ul class="mtab">${[1,2,3,4,5,6,7,8,9].map(b=>`<li><button type="button" data-mrd="${b}"><b data-nozy>${n} × ${b} = ${n*b}</b><span class="rc">${recite(n,b)}</span></button></li>`).join('')}</ul>
+    body=`<p class="mh">點一題可以聽，黃色是正在唸的</p><div class="msec"><h3>${n} 的乘法${d.p[n]?' <span data-nozy style="color:#e0a000">★ 過關了</span>':''}</h3><ul class="mtab">${[1,2,3,4,5,6,7,8,9].map(b=>`<li><button type="button" data-mrd="${b}"><b data-nozy>${n} × ${b} = ${n*b}</b><span class="rc">${recite(n,b)}</span></button></li>`).join('')}</ul>
 <div class="mrow"><button class="go alt" type="button" id="mRead">全部唸一次</button><button class="go alt" type="button" id="mT1">照順序考</button><button class="go" type="button" id="mT2">打亂考</button></div></div>`;
   }else if(M.v==='quiz'){
     const [a,b]=M.q[M.i];
@@ -665,8 +665,8 @@ function mulKey(k){
 function mulFinish(){
   const d=mulD();let stk=null,title,desc;
   const perfect=!M.miss;
-  if(M.kind==='dan'&&perfect&&!d.p[M.dan]){d.p[M.dan]=1;save('bag.mul',d);stk=giveSticker();updHud();title=`${CN[M.dan]}的段 過關！`;desc='全部答對，太厲害了！'}
-  else if(perfect){title='全部答對！';desc=M.kind==='dan'&&d.p[M.dan]?`${CN[M.dan]}的段已經很熟了！`:'你好棒，繼續保持！'}
+  if(M.kind==='dan'&&perfect&&!d.p[M.dan]){d.p[M.dan]=1;save('bag.mul',d);stk=giveSticker();updHud();title=`${M.dan} 的乘法 過關！`;desc='全部答對，太厲害了！'}
+  else if(perfect){title='全部答對！';desc=M.kind==='dan'&&d.p[M.dan]?`${M.dan} 的乘法已經很熟了！`:'你好棒，繼續保持！'}
   else{title=`答完了！錯了 ${M.miss} 題`;desc='答錯的題目已經放進「常錯的題目」，多練幾次就會記住！'}
   M.v='end';M.end={title,desc,stk};mulDraw();
   if(perfect){sfx('win');party();say(title.replace(/！/g,''))}else{sfx('level');say('答完了，再練習一下就會更厲害')}
@@ -693,7 +693,7 @@ function mulClick(e){
   if(x=t.closest('[data-mdan]')){M.dan=+x.dataset.mdan;M.v='table';mulDraw();$('mul').scrollTop=0;return true}
   if(x=t.closest('[data-msel]')){const n=+x.dataset.msel;M.sel.has(n)?M.sel.delete(n):M.sel.add(n);mulDraw();return true}
   if(t.closest('#mAll')){M.sel=M.sel.size===8?new Set():new Set([2,3,4,5,6,7,8,9]);mulDraw();return true}
-  if(t.closest('#mGo')){if(!M.sel.size){toast('先選要考哪一段喔');return true}M.again='mix';mulStart('mix',mulQs('mix'));return true}
+  if(t.closest('#mGo')){if(!M.sel.size){toast('先選要考哪一個喔');return true}M.again='mix';mulStart('mix',mulQs('mix'));return true}
   if(t.closest('#mWeak')){M.again='weak';mulStart('weak',mulQs('weak'));return true}
   if(t.closest('#mT1')){clearTimeout(mulReadT);M.again='dan1';mulStart('dan',mulQs('dan1'));return true}
   if(t.closest('#mT2')){clearTimeout(mulReadT);M.again='dan2';mulStart('dan',mulQs('dan2'));return true}
