@@ -138,7 +138,7 @@ h3{font-size:29px;margin:30px 0 10px}
 .ev .cd{margin-left:auto;font-size:17px;font-weight:800;color:var(--red2);white-space:nowrap}
 :root[data-theme=dark] .ev .cd{color:#ff8a7f}
 .note{font-size:17px;color:var(--soft);margin:18px 0 0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:#10305a;color:#fff;font-weight:800;font-size:26px;padding:14px 26px;border-radius:20px;transition:transform .35s cubic-bezier(.3,1.5,.5,1);z-index:9;width:max-content;max-width:calc(100vw - 24px);text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 40px));background:#10305a;color:#fff;font-weight:800;font-size:26px;padding:14px 26px;border-radius:20px;transition:transform .35s cubic-bezier(.3,1.5,.5,1);z-index:9;width:max-content;max-width:calc(100vw - 24px);text-align:center}
 .toast.on{transform:translate(-50%,0)}
 dialog{border:0;border-radius:24px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgb(0 0 0 / .45)}
@@ -247,6 +247,15 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .mtab button.on{background:#fff0a8;border-color:#e0a000}
 .mtab button{flex-wrap:wrap}.mtab b{white-space:nowrap;font-size:clamp(24px,4.6vw,30px);font-variant-numeric:tabular-nums}
 .mtab .rc{white-space:nowrap;font-size:clamp(18px,3.4vw,22px);color:#9e8570;font-weight:700}
+.ttb.wide{max-width:1180px}
+.mall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1vw,10px)}
+.mblk{border-radius:14px;overflow:hidden;background:var(--c);display:flex;flex-direction:column;padding-bottom:4px}
+.mblk h4{margin:0 0 3px;padding:3px 0;text-align:center;font-size:clamp(15px,2vw,20px);line-height:1.3;background:var(--h);color:#fff}
+.mblk button{border:0;background:transparent;cursor:pointer;padding:0;margin:0 3px;border-radius:8px;color:#3a2a20;font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;min-height:clamp(18px,calc((100vh - 290px)/31),34px);font-size:clamp(14px,2.5vw,21px)}
+.mblk button.on{background:#fff;box-shadow:0 0 0 3px var(--h)}
+.mallq{text-align:center;min-height:1.7em;margin:0 0 8px;font-size:clamp(18px,3vw,24px);font-weight:800;color:#9e8570;line-height:1.7}
+.mallq b{color:#2f7de1;margin-right:.5em}
+@media(min-width:900px){.mall{grid-template-columns:repeat(9,minmax(0,1fr))}.mblk button{font-size:clamp(15px,1.75vw,20px);min-height:clamp(30px,5.4vh,46px)}}
 .mq{text-align:center}
 .mq .pg{color:#9e8570;font-weight:800;margin:0 0 6px}
 .mq .eq{font-size:clamp(52px,13vw,88px);font-weight:900;color:#4a362a;margin:6px 0;font-variant-numeric:tabular-nums;letter-spacing:.02em}
@@ -619,6 +628,7 @@ function mulDraw(){
     const weak=mulWeak();
     body=`<p class="mh">先「背一背」，再「考考看」，一種乘法全部答對，就過關拿貼紙！</p>
 <div class="msec"><h3>背一背：點一個來看</h3><div class="mdan">${[2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-mdan="${n}"><b data-nozy>${n}</b> 的乘法${d.p[n]?'<span class="ok" data-nozy>★</span>':''}</button>`).join('')}</div></div>
+<div class="msec"><h3>總表：全部一次看</h3><div class="mrow" style="margin-top:0"><button class="go" type="button" id="mAllT">打開九九乘法總表</button></div></div>
 <div class="msec"><h3>考考看：選要考哪幾個（可以選很多個）</h3><div class="mdan">${[2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-msel="${n}" aria-pressed="${M.sel.has(n)}"><b data-nozy>${n}</b> 的乘法${d.p[n]?'<span class="ok" data-nozy>★</span>':''}</button>`).join('')}</div>
 <div class="mrow"><button class="go alt" type="button" id="mAll">${M.sel.size===8?'全部取消':'全部都選'}</button><button class="go" type="button" id="mGo">開始考 10 題</button></div></div>
 ${weak.length?`<div class="msec"><h3>常錯的題目（${weak.length} 題）</h3><p class="mh" style="text-align:left">${weak.slice(0,12).map(k=>k.replace('x',' × ')).join('、')}</p><div class="mrow"><button class="go" type="button" id="mWeak">練習常錯的題目</button></div></div>`:''}`;
@@ -626,6 +636,11 @@ ${weak.length?`<div class="msec"><h3>常錯的題目（${weak.length} 題）</h3
     const n=M.dan;
     body=`<p class="mh">點一題可以聽，黃色是正在唸的</p><div class="msec"><h3>${n} 的乘法${d.p[n]?' <span data-nozy style="color:#e0a000">★ 過關了</span>':''}</h3><ul class="mtab">${[1,2,3,4,5,6,7,8,9].map(b=>`<li><button type="button" data-mrd="${b}"><b data-nozy>${n} × ${b} = ${n*b}</b><span class="rc">${recite(n,b)}</span></button></li>`).join('')}</ul>
 <div class="mrow"><button class="go alt" type="button" id="mRead">全部唸一次</button><button class="go alt" type="button" id="mT1">照順序考</button><button class="go" type="button" id="mT2">打亂考</button></div></div>`;
+  }else if(M.v==='all'){
+    const N=[1,2,3,4,5,6,7,8,9],[x,y]=M.cell||[0,0];
+    const C=['','#ffe1dd,#e0604f','#ffe9c7,#dd8a1e','#fff3b8,#b98f00','#dff3cf,#4f9a3a','#cdeee6,#1f8f7d','#d3e8ff,#2f7de1','#e0dcff,#6a5bd0','#f3d9f7,#a34db5','#ffdcea,#d04a80'];
+    body=`<div class="mallq">${x?`<b data-nozy>${x} × ${y} = ${x*y}</b>${recite(x,y)}`:'點一題可以聽'}</div>
+<div class="mall" data-nozy>${N.map(a=>{const [c,h]=C[a].split(',');return `<div class="mblk" style="--c:${c};--h:${h}"><h4>${a}</h4>${N.map(b=>`<button type="button" data-mc="${a},${b}"${a===x&&b===y?' class="on"':''}>${a}×${b}=${a*b}</button>`).join('')}</div>`}).join('')}</div>`;
   }else if(M.v==='quiz'){
     const [a,b]=M.q[M.i];
     body=`<div class="msec mq"><p class="pg">第 ${M.done+1} 題・還剩 ${M.q.length-M.i} 題${M.bad?`・答錯 ${M.bad} 次`:''}</p>
@@ -638,7 +653,7 @@ ${weak.length?`<div class="msec"><h3>常錯的題目（${weak.length} 題）</h3
     body=`<div class="msec mend"><div style="width:min(40vw,170px);margin:0 auto">${artA(hero())}</div><p class="big">${e.title}</p><p class="mh">${e.desc}</p>${e.stk?`<img class="stk" src="${e.stk.src}" alt="${esc(e.stk.n)}"><p class="mh">得到貼紙：${esc(e.stk.n)}！</p>`:''}
 <div class="mrow"><button class="go alt" type="button" id="mAgain">再考一次</button><button class="go" type="button" id="mHome">回九九乘法</button></div></div>`;
   }
-  el.innerHTML=`<div class="ttb"><div class="tthd"><h2>九九乘法</h2>${M.v==='home'?artA(hero()):''}</div>${body}<div class="ttact">${M.v==='home'?'':'<button class="go alt" type="button" id="mBack">‹ 回上一頁</button>'}<button class="go" type="button" id="mulClose">關閉</button></div></div>`;
+  el.innerHTML=`<div class="ttb${M.v==='all'?' wide':''}"><div class="tthd"><h2>${M.v==='all'?'九九乘法表':'九九乘法'}</h2>${M.v==='home'?artA(hero()):''}</div>${body}<div class="ttact">${M.v==='home'?'':'<button class="go alt" type="button" id="mBack">‹ 回上一頁</button>'}<button class="go" type="button" id="mulClose">關閉</button></div></div>`;
 }
 function mulKey(k){
   if(M.v!=='quiz'||M.res==='good')return;
@@ -688,6 +703,8 @@ function mulClick(e){
   const t=e.target;let x;
   if(t.closest('#mulClose')){clearTimeout(mulReadT);$('mul').hidden=true;return true}
   if(t.closest('#mBack')){clearTimeout(mulReadT);M.v=M.v==='quiz'||M.v==='end'?(M.kind==='dan'?'table':'home'):'home';mulDraw();return true}
+  if(t.closest('#mAllT')){M.v='all';M.cell=null;mulDraw();$('mul').scrollTop=0;return true}
+  if(x=t.closest('[data-mc]')){M.cell=x.dataset.mc.split(',').map(Number);say(recite(...M.cell));const y=$('mul').scrollTop;mulDraw();$('mul').scrollTop=y;return true}
   if(t.closest('#mHome')){M.v='home';mulDraw();return true}
   if(t.closest('#mQuit')){M.v=M.kind==='dan'?'table':'home';mulDraw();return true}
   if(x=t.closest('[data-mdan]')){M.dan=+x.dataset.mdan;M.v='table';mulDraw();$('mul').scrollTop=0;return true}
