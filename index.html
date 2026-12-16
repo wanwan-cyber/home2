@@ -279,6 +279,8 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .alv button{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:66px;padding:8px 16px;border-radius:16px;border:3px solid #ead7b8;background:#fdf6ea;font-size:clamp(17px,3.2vw,20px);font-weight:800;color:#4a362a;cursor:pointer;text-align:left}
 .alv button b{flex:none;white-space:nowrap;font-size:clamp(19px,3.6vw,23px);color:#17a05a}
 .alv button.done{background:#e4f6dc;border-color:#8fcf7c}
+.mdan button.td,.alv button.td{background:#ffe3ee;border-color:#f08bb0}
+.tdt{position:absolute;top:-11px;left:10px;padding:1px 9px;border-radius:999px;background:#f06f9f;color:#fff;font-size:14px;font-weight:800;line-height:1.5;white-space:nowrap}
 .alv .ok{position:absolute;top:-10px;right:-6px;font-size:24px;color:#e0a000;text-shadow:0 1px 0 #fff}
 .aq{display:grid;gap:12px;justify-items:center}
 .aq .pg{color:#9e8570;font-weight:800;margin:0;text-align:center}
@@ -718,7 +720,7 @@ function mulDraw(){
   if(M.v==='home'){
     const weak=mulWeak();
     body=`<p class="mh">先「背一背」，再「考考看」，一種乘法全部答對，就過關，多拿 <span data-nozy>20</span> 個金幣！</p>
-<div class="msec"><h3>背一背：點一個來看</h3><div class="mdan">${[2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-mdan="${n}"><b data-nozy>${n}</b> 的乘法${d.p[n]?'<span class="ok" data-nozy>★</span>':''}</button>`).join('')}</div></div>
+<div class="msec"><h3>背一背：點一個來看</h3><div class="mdan">${[2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-mdan="${n}"${didToday('m'+n)?' class="td"':''}><b data-nozy>${n}</b> 的乘法${didToday('m'+n)?'<span class="tdt">今天考過</span>':''}${d.p[n]?'<span class="ok" data-nozy>★</span>':''}</button>`).join('')}</div></div>
 <div class="msec"><h3>總表：全部一次看</h3><div class="mrow" style="margin-top:0"><button class="go" type="button" id="mAllT">打開九九乘法總表</button></div></div>
 <div class="msec"><h3>考考看：選要考哪幾個（可以選很多個）</h3><div class="mdan">${[2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-msel="${n}" aria-pressed="${M.sel.has(n)}"><b data-nozy>${n}</b> 的乘法${d.p[n]?'<span class="ok" data-nozy>★</span>':''}</button>`).join('')}</div>
 <div class="mrow"><button class="go alt" type="button" id="mAll">${M.sel.size===8?'全部取消':'全部都選'}</button><button class="go" type="button" id="mGo">開始考 10 題</button></div></div>
@@ -774,7 +776,7 @@ function mulFinish(){
   if(M.kind==='dan'&&perfect&&!d.p[M.dan]){d.p[M.dan]=1;save('bag.mul',d);first=true;title=`${M.dan} 的乘法 過關！`;desc='全部答對，太厲害了！'}
   else if(perfect){title='全部答對！';desc=M.kind==='dan'&&d.p[M.dan]?`${M.dan} 的乘法已經很熟了！`:'你好棒，繼續保持！'}
   else{title=`答完了！錯了 ${M.miss} 題`;desc='答錯的題目已經放進「常錯的題目」，多練幾次就會記住！'}
-  M.v='end';M.end={title,desc,got:earn(M.n0,M.wr.size,first)};mulDraw();
+  M.v='end';M.end={title,desc,got:earn(M.n0,M.wr.size,first,M.kind==='dan'?'m'+M.dan:M.kind==='mix'?'mix'+[...M.sel].sort().join(''):'mw',M.kind==='dan'?M.dan+' 的乘法':M.kind==='mix'?'這幾個乘法':'常錯的題目')};mulDraw();
   if(perfect){sfx('win');party();say(title.replace(/！/g,''))}else{sfx('level');say('答完了，再練習一下就會更厲害')}
 }
 function mulQs(kind){
@@ -885,7 +887,7 @@ function addDraw(){
   if(A.v==='home'){
     const w=addWeak();
     body=`<p class="mh">選一關，一次 10 題。最多只錯 1 題，就過關，多拿 <span data-nozy>20</span> 個金幣！</p>
-<div class="msec"><div class="alv">${ALV.map(l=>`<button type="button" data-alv="${l.id}"${d.p[l.id]?' class="done"':''}><span>${l.n}</span><b data-nozy>${l.ex.replace('-','−')}</b>${d.p[l.id]?'<span class="ok" data-nozy>★</span>':''}</button>`).join('')}</div></div>
+<div class="msec"><div class="alv">${ALV.map(l=>`<button type="button" data-alv="${l.id}" class="${d.p[l.id]?'done':''}${didToday('a'+l.id)?' td':''}"><span>${l.n}</span>${didToday('a'+l.id)?'<span class="tdt">今天考過</span>':''}<b data-nozy>${l.ex.replace('-','−')}</b>${d.p[l.id]?'<span class="ok" data-nozy>★</span>':''}</button>`).join('')}</div></div>
 ${w.length?`<div class="msec"><h3>常錯的題目（${w.length} 題）</h3><p class="mh" style="text-align:left">${w.slice(0,12).map(x=>x.replace('+',' + ').replace('-',' − ')).join('、')}</p><div class="mrow"><button class="go" type="button" id="aWeak">練習常錯的題目</button></div></div>`:''}`;
   }else if(A.v==='quiz'){
     const q=A.q[A.i],[a,op,b]=q,n=addCols(q),cs=[];for(let i=n-1;i>=0;i--)cs.push(i);
@@ -938,7 +940,7 @@ function addFinish(){
   if(l&&ok&&!d.p[l.id]){d.p[l.id]=1;save('bag.add',d);first=true;title='過關！';desc=`${l.n}，你學會了！`}
   else if(!A.miss){title='全部答對！';desc='你好棒，繼續保持！'}
   else{title=`答完了！錯了 ${A.miss} 題`;desc='答錯的題目放在「常錯的題目」，多練幾次就會了！'}
-  A.v='end';A.end={title,desc,got:earn(A.n0,A.wr.size,first)};addDraw();$('add').scrollTop=0;
+  A.v='end';A.end={title,desc,got:earn(A.n0,A.wr.size,first,'a'+A.k,(ALV.find(x=>x.id===A.k)||{n:'這個練習'}).n)};addDraw();$('add').scrollTop=0;
   if(first||!A.miss){sfx('win');party();say(title)}else{sfx('level');say('答完了，再練習一下就會更厲害')}
 }
 function openAdd(){clearTimeout(addT);A.v='home';addDraw();$('add').hidden=false;$('add').scrollTop=0}
@@ -977,15 +979,18 @@ function coins(){
   return e.old+Object.values(e.d).reduce((s,x)=>s+x[0]+x[1],0)-Object.values(p.done).reduce((s,n)=>s+n*GROW,0)-Object.values(p.f).reduce((s,n)=>s+n,0)-r.base-r.l.reduce((s,x)=>s+(d[x.id]===0?0:x.c),0)-Object.values(load('bag.furn',{})).reduce((s,n)=>s+n,0);
 }
 /* n0 題裡第一次就答對幾題給幾個；全對多 5 個；第一次過關多 20 個 */
-function earn(n0,wrong,first){
-  const e=ernD(),k=key(new Date()),t=e.d[k]=e.d[k]||[0,0];
-  const want=Math.max(0,n0-wrong)+(!wrong&&n0>=9?5:0),got=Math.min(want,Math.max(0,CAP-t[0]));
+/* 同一個項目（例如 3 的乘法）一天只給一次練習金幣；第一次過關的 20 個照給 */
+const didToday=it=>((ernD().d[key(new Date())]||[])[2]||[]).includes(it);
+function earn(n0,wrong,first,item,nm){
+  const e=ernD(),k=key(new Date()),t=e.d[k]=e.d[k]||[0,0],seen=t[2]=t[2]||[],again=!!item&&seen.includes(item);
+  const want=again?0:Math.max(0,n0-wrong)+(!wrong&&n0>=9?5:0),got=Math.min(want,Math.max(0,CAP-t[0]));
+  if(item&&!again)seen.push(item);
   t[0]+=got;if(first)t[1]+=20;
   Object.keys(e.d).sort().slice(0,-30).forEach(x=>{e.old+=e.d[x][0]+e.d[x][1];delete e.d[x]});
   save('bag.earn',e);coinHud();
-  return {n:got+(first?20:0),full:got<want};
+  return {n:got+(first?20:0),full:got<want,again:again?nm:''};
 }
-const gotHtml=g=>`<p class="gotc">${COI}得到 <span data-nozy>${g.n}</span> 個金幣</p>${g.full?'<p class="mh">今天練習的金幣拿滿了，明天再來賺！</p>':''}`;
+const gotHtml=g=>`${g.n||!g.again?`<p class="gotc">${COI}得到 <span data-nozy>${g.n}</span> 個金幣</p>`:''}${g.again?`<p class="mh">今天「${esc(g.again)}」已經拿過金幣了，換別的練習，或明天再來賺！</p>`:''}${g.full?'<p class="mh">今天練習的金幣拿滿了，明天再來賺！</p>':''}`;
 function coinHud(){const b=$('coinBtn');if(b)b.innerHTML=`${COI}金幣小屋 <span data-nozy>${coins()}</span>`}
 let C={tab:'pet',par:false,gate:null,msg:''};
 function coinDraw(){
