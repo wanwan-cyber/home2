@@ -333,7 +333,8 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .foods button:disabled,.rwl .go:disabled{opacity:.45;cursor:default}
 .foods img{height:58px;width:58px;object-fit:contain}
 @media(min-width:720px){.petr{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}}
-.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}
+.picks .st{white-space:nowrap}
 .picks button{position:relative;border:3px solid #ead7b8;border-radius:18px;background:#fdf6ea;padding:10px 6px;cursor:pointer;display:grid;justify-items:center;align-content:start;gap:4px;font-size:17px;font-weight:800;color:#4a362a}
 .picks img{width:100%;height:92px;object-fit:contain}
 .picks .pbar{width:80%;height:10px;margin:2px 0}
@@ -381,6 +382,7 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .ri img.rug{aspect-ratio:2.15;object-fit:fill}
 html.ttimg .ttact,html.ttimg .ttnote{display:none!important}html.ttimg .ttov{position:static;padding:24px}html.ttimg body>*:not(#tt){display:none!important}
 @media print{.th.td{background:#e9a77f;box-shadow:none}.tc.td{outline:0}@page{size:A4 portrait;margin:10mm}html.ptt body>*:not(#tt){display:none!important}html.ptt #tt{position:static;padding:0;background:#fff}html.ptt .ttb{box-shadow:none}.ttact,.ttnote{display:none!important}}
+#coin{overflow-anchor:none}
 </style>
 </head>
 <body class="zy">
@@ -1043,7 +1045,7 @@ ${old.length?`<div class="msec"><h3>換到的獎勵</h3><div class="rwl">${old.m
 }
 const shopRow=x=>`<div class="rw" data-row="${esc(x.id)}"><input class="rt" value="${esc(x.t)}" placeholder="獎勵，例如：去公園玩" maxlength="30" aria-label="獎勵"><input class="rc2" value="${x.c||''}" inputmode="numeric" placeholder="金幣" maxlength="4" aria-label="金幣"><button class="go alt" type="button" data-rdel>刪掉</button></div>`;
 const newId=()=>Date.now().toString(36)+rnd(10,99);
-function keepTop(){const y=$('coin').scrollTop;coinDraw();$('coin').scrollTop=y}
+function keepTop(){const c=$('coin'),y=c.scrollTop;coinDraw();if(zyOn)try{annotate()}catch(_){}c.scrollTop=y}
 function openCoin(){C={tab:C.tab,par:false,gate:null,msg:'',big:null};coinDraw();$('coin').hidden=false;$('coin').scrollTop=0;syncNow()}
 function closeCoin(){C.par=false;C.gate=null;$('coin').hidden=true}
 /* 寵物房間：bag.furn 記買過的東西（付了幾個金幣），bag.room 記擺在哪裡；位置用百分比，平板手機看起來一樣 */
